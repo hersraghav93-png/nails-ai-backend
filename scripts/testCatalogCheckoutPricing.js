@@ -10,16 +10,14 @@ const app = require("../index");
 
 const seasonalPrice = 599;
 const approvedPhotos = {
-  "CAS-004": "assets/portfolio/nvm8.png",
   "PAR-008": "assets/studio/ruby-540.webp",
-  "PAR-009": "assets/portfolio/newnail2.png",
   "WED-001": "assets/portfolio/nail6.png",
   "WED-002": "assets/portfolio/dv1.jpeg",
   "WED-007": "assets/portfolio/port61.jpeg",
 };
 const basePrices = {
-  "CAS-004": 899, "CAS-005": 799, "CAS-007": 1199, "CAS-008": 1199,
-  "PAR-003": 1299, "PAR-004": 1299, "PAR-008": 999, "PAR-009": 1199, "PAR-0010": 1299, "PAR-0011": 799,
+  "CAS-005": 799, "CAS-007": 1199, "CAS-008": 1199,
+  "PAR-003": 1299, "PAR-004": 1299, "PAR-008": 999, "PAR-0010": 1299, "PAR-0011": 799,
   "WED-001": 999, "WED-002": 799, "WED-005": 999, "WED-006": 1399, "WED-007": 1299, "WED-008": 699, "WED-009": 1399,
   "WORK-002": 1099, "WORK-003": 799, "WORK-004": 999, "WORK-006": 1199, "WORK-007": 1299,
 };
@@ -74,8 +72,8 @@ async function main() {
       cartResult = await addItem(headers, sku);
     }
     const subtotal = Object.values(basePrices).reduce((sum, price) => sum + price, 0);
-    const total = 22 * seasonalPrice;
-    assert.equal(cartResult.items.length, 22);
+    const total = Object.keys(basePrices).length * seasonalPrice;
+    assert.equal(cartResult.items.length, Object.keys(basePrices).length);
     for (const item of cartResult.items) {
       assert.equal(item.basePrice, basePrices[item.sku], item.sku);
       if (approvedPhotos[item.sku]) assert.equal(item.heroImageUrl, approvedPhotos[item.sku]);
@@ -101,7 +99,7 @@ async function main() {
     assert.equal(order.order.subtotal, subtotal);
     assert.equal(order.order.discountAmount, subtotal - total);
     assert.equal(order.order.totalAmount, total);
-    assert.equal(order.items.length, 22);
+    assert.equal(order.items.length, Object.keys(basePrices).length);
     for (const item of order.items) {
       assert.equal(item.unitPrice, seasonalPrice, item.sku);
       assert.equal(item.variantDetails.base_price, basePrices[item.sku], item.sku);
@@ -110,15 +108,15 @@ async function main() {
       const replay = await checkout(cart, headers, 200, phone, phone, key);
       assert.equal(replay.order.id, order.order.id);
     }
-    console.log("PASS six approved photographs and 22 SKU listing, detail, cart and order prices, promotion savings, tamper resistance and checkout phone formats");
+    console.log("PASS four active approved photographs and 20 SKU listing, detail, cart and order prices, promotion savings, tamper resistance and checkout phone formats");
 
     // Simulate prices and categories for which the active offer does not apply.
     await query("INSERT INTO product_categories (id, name) VALUES ('fixture-non-offer', 'Fixture non-offer')");
     await query("UPDATE products SET category_id = 'fixture-non-offer' WHERE sku = 'WED-005'");
-    await query("UPDATE products SET base_price = 499 WHERE sku = 'CAS-004'");
+    await query("UPDATE products SET base_price = 499 WHERE sku = 'CAS-007'");
     const regular = (await getCart()).cart;
     const regularHeaders = { "X-Cart-Session": regular.sessionToken };
-    for (const [sku, expected] of [["WED-005", 999], ["CAS-004", 499]]) {
+    for (const [sku, expected] of [["WED-005", 999], ["CAS-007", 499]]) {
       const detail = (await request("GET", "/api/products/" + sku, 200)).product;
       const item = (await addItem(regularHeaders, sku)).items.find(value => value.sku === sku);
       assert.equal(detail.effectivePrice, expected);
