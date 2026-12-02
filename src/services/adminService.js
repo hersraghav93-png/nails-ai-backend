@@ -1893,7 +1893,7 @@ for (const name of ["createAdminProduct", "updateAdminProduct", "archiveAdminPro
   const mutate = module.exports[name];
   module.exports[name] = async (...args) => {
     const result = await mutate(...args);
-    const outcome = await require("./cataloguePublication").notifyPublication();
+    const outcome = await require("./cataloguePublication").notifyPublication().catch(() => ({ delivered:false, reason:"notification_failed" }));
     if (!outcome.delivered) console.warn("[Catalogue publication] Reconciliation pending:", outcome.reason || "dispatch_rejected");
     return result;
   };
