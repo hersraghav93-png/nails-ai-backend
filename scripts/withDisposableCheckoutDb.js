@@ -13,6 +13,7 @@ const assert = require("node:assert/strict");
 const root = path.resolve(__dirname, "..");
 const prefix = "nbd-checkout-test-";
 const suites = [
+  "testCataloguePublication",
   "testMigrationApproval", "testBackend", "testCatalogCheckoutPricing", "testCheckoutOwnership", "testCommerce", "testStorefrontCustomerJourneys",
   "testCustomerEmailAuth", "testEmailLinkDelivery", "testPaymentVerification", "testBookings", "testCommunications",
   "testAccountSwitchingAndSessionIsolation",

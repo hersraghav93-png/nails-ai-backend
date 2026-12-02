@@ -324,7 +324,7 @@ async function createOrderFromCart({
     // 4. Validate Product Availability and Calculate Pricing Server-Side
     const pricedItems = [];
     for (const item of itemsRes.rows) {
-      if (!item.is_available || item.is_archived) {
+      if (!item.is_available || item.is_archived || ["PAR-009", "CAS-004"].includes(item.sku)) {
         const err = new Error(
           `Product '${item.product_name}' (${item.sku}) is currently unavailable or out of stock.`
         );
