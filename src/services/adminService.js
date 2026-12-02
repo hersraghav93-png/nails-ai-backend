@@ -15,7 +15,12 @@
 
 "use strict";
 
-const { getPool, query } = require("../db/pool");
+const { getPool, query: poolQuery } = require("../db/pool");
+const { AsyncLocalStorage } = require("node:async_hooks");
+// Scope multi-statement catalogue edits to one transaction. Public exports
+// must see either the complete old product or the complete new product.
+const catalogueTransaction = new AsyncLocalStorage();
+const query = (...args) => (catalogueTransaction.getStore()?.query(...args) || poolQuery(...args));
 const { assertStableIdentity } = require("./cataloguePublication");
 
 /**
@@ -1892,7 +1897,21 @@ module.exports = {
 for (const name of ["createAdminProduct", "updateAdminProduct", "archiveAdminProduct", "toggleProductAvailability", "addProductImage", "deleteProductImage"]) {
   const mutate = module.exports[name];
   module.exports[name] = async (...args) => {
-    const result = await mutate(...args);
+    let result;
+    if (name === "toggleProductAvailability") {
+      // This operation already owns and commits its transaction.
+      result = await mutate(...args);
+    } else {
+      const client = await getPool().connect();
+      try {
+        await client.query("BEGIN");
+        result = await catalogueTransaction.run(client, () => mutate(...args));
+        await client.query("COMMIT");
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally { client.release(); }
+    }
     const outcome = await require("./cataloguePublication").notifyPublication().catch(() => ({ delivered:false, reason:"notification_failed" }));
     if (!outcome.delivered) console.warn("[Catalogue publication] Reconciliation pending:", outcome.reason || "dispatch_rejected");
     return result;
