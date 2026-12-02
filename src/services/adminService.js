@@ -16,6 +16,7 @@
 "use strict";
 
 const { getPool, query } = require("../db/pool");
+const { assertStableIdentity } = require("./cataloguePublication");
 
 /**
  * Normalizes client IP address to valid PostgreSQL INET format.
@@ -1238,6 +1239,7 @@ async function updateAdminProduct(productId, updateData, adminUser, ipAddress) {
     throw err;
   }
   const existing = existingRes.rows[0];
+  assertStableIdentity(existing, updateData || {});
 
   const {
     name,
@@ -1884,3 +1886,15 @@ module.exports = {
   listBusinessSettings,
   listAuditLogs,
 };
+
+// Publication is a post-commit hint. The periodic full export reconciles missed hints.
+// A failed notification must never undo or falsely reject a completed staff edit.
+for (const name of ["createAdminProduct", "updateAdminProduct", "archiveAdminProduct", "toggleProductAvailability", "addProductImage", "deleteProductImage"]) {
+  const mutate = module.exports[name];
+  module.exports[name] = async (...args) => {
+    const result = await mutate(...args);
+    const outcome = await require("./cataloguePublication").notifyPublication();
+    if (!outcome.delivered) console.warn("[Catalogue publication] Reconciliation pending:", outcome.reason || "dispatch_rejected");
+    return result;
+  };
+}

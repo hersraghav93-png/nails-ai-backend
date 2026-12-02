@@ -277,7 +277,7 @@ async function readCartDetails(client, cart) {
       itemSubtotal: pricing.itemSubtotal,
       itemDiscount: pricing.itemDiscount,
       itemTotal: pricing.itemTotal,
-      isAvailable: row.is_available && !row.is_archived,
+      isAvailable: row.is_available && !row.is_archived && !["PAR-009", "CAS-004"].includes(row.sku),
       createdAt: row.created_at,
     });
   }
@@ -317,7 +317,7 @@ async function addItemToCart(client, cart, itemData) {
   // Verify product exists and is available
   const productRes = await client.query(
     `SELECT * FROM products 
-     WHERE (UPPER(sku) = UPPER($1) OR id::text = $1) AND is_archived = FALSE;`,
+     WHERE (UPPER(sku) = UPPER($1) OR id::text = $1) AND is_archived = FALSE AND sku NOT IN ('PAR-009','CAS-004');`,
     [sku.trim()]
   );
 
