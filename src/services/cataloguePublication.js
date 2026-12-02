@@ -6,6 +6,13 @@ const { getApprovedDesign } = require("./catalogueDesigns");
 
 // Previously approved permanent removals. No price, stock or historical rows are rewritten.
 const RETIRED_SKUS = ["PAR-009", "CAS-004"];
+function allowedPublicationTarget(endpoint,environment=process.env.NODE_ENV) {
+  try {
+    const url=new URL(endpoint),stage=["staging","stage"].includes(String(environment).toLowerCase());
+    return url.protocol==="https:" && !url.username && !url.password && !url.port &&
+      (url.hostname.endsWith(".pages.dev") || (stage && url.hostname==="nbd-catalogue-phase2c-staging.hersraghav93.workers.dev" && url.pathname==="/backend/hint"));
+  } catch {return false;}
+}
 function assertStableIdentity(existing, update) {
   // The existing application publishes on creation; it has no private draft state.
   // Archiving a formerly public record must not make its identity editable again.
@@ -42,12 +49,12 @@ async function notifyPublication() {
   const endpoint = process.env.CATALOGUE_PUBLICATION_WEBHOOK;
   const secret = process.env.CATALOGUE_PUBLICATION_SECRET;
   if (!endpoint || !secret) return { delivered:false, reason:"not_configured" };
+  if (!allowedPublicationTarget(endpoint)) return { delivered:false, reason:"unsafe_target" };
   const url = new URL(endpoint);
-  if (url.protocol !== "https:" || !url.hostname.endsWith(".pages.dev")) return { delivered:false, reason:"unsafe_target" };
   const body = JSON.stringify({ id:crypto.randomUUID(), type:"catalogue.changed", timestamp:new Date().toISOString() });
   const signature = crypto.createHmac("sha256", secret).update(body).digest("hex");
   try { const res = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json","X-Catalogue-Signature":signature},body,signal:AbortSignal.timeout(3000)});
     return {delivered:res.ok};
   } catch { return {delivered:false,reason:"delivery_failed"}; }
 }
-module.exports = { RETIRED_SKUS, assertStableIdentity, exportCatalogue, notifyPublication };
+module.exports = { RETIRED_SKUS, assertStableIdentity, exportCatalogue, notifyPublication, allowedPublicationTarget };

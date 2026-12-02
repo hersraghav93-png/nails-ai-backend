@@ -1,11 +1,16 @@
 "use strict";
 require('./withDisposableCheckoutDb').verifyFixture();
 const assert=require('node:assert/strict');
-const {exportCatalogue,assertStableIdentity}=require('../src/services/cataloguePublication');
+const {exportCatalogue,assertStableIdentity,allowedPublicationTarget}=require('../src/services/cataloguePublication');
 const {query,closePool}=require('../src/db/pool');
 const {updateAdminProduct,createAdminProduct}=require('../src/services/adminService');
 (async()=>{
  try {
+  const target='https://nbd-catalogue-phase2c-staging.hersraghav93.workers.dev/backend/hint';
+  assert.equal(allowedPublicationTarget(target,'staging'),true);
+  assert.equal(allowedPublicationTarget(target,'production'),false);
+  assert.equal(allowedPublicationTarget(target.replace('/backend/hint','/ops/resume'),'staging'),false);
+  assert.equal(allowedPublicationTarget(target.replace('hersraghav93','untrusted'),'staging'),false);
   const a=await exportCatalogue();assert.equal(a.products.length,20);assert.equal(new Set(a.products.map(p=>p.slug)).size,20);
   for(const p of a.products){assert.ok(!['PAR-009','CAS-004'].includes(p.sku));assert.equal(p.effectivePrice,599);assert.ok(p.basePrice>=599);assert.equal(p.id,undefined);assert.ok(p.images.length);}
   assert.throws(()=>assertStableIdentity({sku:'WORK-002',slug:'classic-micro-french'},{slug:'different'}),{code:'PUBLISHED_IDENTITY_IMMUTABLE'});
