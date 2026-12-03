@@ -59,6 +59,8 @@ async function bootstrap(suite) {
       "migrations/003_reconcile_service_catalog_pricing.sql", "migrations/004_add_payment_status_type_to_history.sql",
       "migrations/005_add_customer_reviews.sql", "migrations/008_customer_email_auth_tokens.sql",
     ];
+    // Historical migration 003 predates the current service catalogue.
+    files.push("seeds/001_roles_and_categories.sql");
     if (suite !== "testCheckoutOwnership") files.push("migrations/009_checkout_attempts.sql");
     for (const file of files) await query(sql(file));
     if (suite === "testStorefrontCustomerJourneys") {

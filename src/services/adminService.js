@@ -1892,8 +1892,7 @@ module.exports = {
   listAuditLogs,
 };
 
-// Publication is a post-commit hint. The periodic full export reconciles missed hints.
-// A failed notification must never undo or falsely reject a completed staff edit.
+// Catalogue edits commit atomically; publication is an explicit owner operation.
 for (const name of ["createAdminProduct", "updateAdminProduct", "archiveAdminProduct", "toggleProductAvailability", "addProductImage", "deleteProductImage"]) {
   const mutate = module.exports[name];
   module.exports[name] = async (...args) => {
@@ -1912,8 +1911,6 @@ for (const name of ["createAdminProduct", "updateAdminProduct", "archiveAdminPro
         throw error;
       } finally { client.release(); }
     }
-    const outcome = await require("./cataloguePublication").notifyPublication().catch(() => ({ delivered:false, reason:"notification_failed" }));
-    if (!outcome.delivered) console.warn("[Catalogue publication] Reconciliation pending:", outcome.reason || "dispatch_rejected");
     return result;
   };
 }

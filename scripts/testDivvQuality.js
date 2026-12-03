@@ -10,7 +10,7 @@
  * 4. At-home appointment protocol in Delhi NCR (equipment, hours, pending confirmation).
  * 5. Press-on sizing & customization (XS-L, custom mm sizing, shapes).
  * 6. Order & payment boundaries (no fake booking confirmations, no fake payment status).
- * 7. Preservation of 137 knowledge sections and 22 catalog products.
+ * 7. Preservation of 135 knowledge sections and 20 catalog products.
  * ==============================================================================
  */
 
@@ -49,18 +49,18 @@ const db = loadKnowledgeDatabase();
 // ------------------------------------------------------------------------------
 console.log("\n🧪 1. Knowledge Base Structural Integrity & Catalogue Preservation");
 
-it("preserves exactly 137 verified knowledge sections", () => {
+it("preserves exactly 135 verified knowledge sections", () => {
   const status = getKnowledgeStatus();
   assert.strictEqual(status.isLoaded, true);
-  assert.strictEqual(status.sectionsCount, 137, `Expected 137 sections, got ${status.sectionsCount}`);
+  assert.strictEqual(status.sectionsCount, 135, `Expected 135 sections, got ${status.sectionsCount}`);
   assert.strictEqual(status.version, "2.0.0");
 });
 
-it("preserves exactly 22 active handcrafted press-on products", () => {
+it("preserves exactly 20 active handcrafted press-on products", () => {
   const products = db.sections.filter(
     (s) => s.category === "Products & Press-On Pricing" && s.id.startsWith("index.html#shop-") && s.productName
   );
-  assert.strictEqual(products.length, 22, `Expected 22 products, got ${products.length}`);
+  assert.strictEqual(products.length, 20, `Expected 20 products, got ${products.length}`);
 });
 
 it("preserves exactly 60 portfolio lookbook designs", () => {
