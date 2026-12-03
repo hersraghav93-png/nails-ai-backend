@@ -31,7 +31,7 @@ async function exportCatalogue() {
         promoName:pricing.promoName, isAvailable:p.is_available, isMadeToOrder:p.is_made_to_order,
         modifiedAt:p.updated_at.toISOString(),
         images:design ? [{imageUrl:design.imageUrl,altText:p.name+" nail design"}] : images.filter(i=>i.product_id===p.id).map(i=>({imageUrl:i.image_url,altText:i.alt_text||p.name})),
-        variants:variants.filter(v=>v.product_id===p.id).map(v=>({shape:v.shape,length:v.length,sizingMode:v.sizing_mode,priceAdjustment:Number(v.price_adjustment)||0})) };
+        variants:variants.filter(v=>v.product_id===p.id).map(v=>{const adjustment=Number(v.price_adjustment);if(!Number.isFinite(adjustment))throw Error('Invalid public variant adjustment');return {shape:v.shape,length:v.length,sizingMode:v.sizing_mode,priceAdjustment:adjustment};}) };
     });
     await client.query("COMMIT");
     return { schemaVersion:1, currency:"INR", revision:crypto.createHash("sha256").update(JSON.stringify(products)).digest("hex"), verifiedAt:stamp, products };
