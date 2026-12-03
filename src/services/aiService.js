@@ -19,6 +19,7 @@ class DivvUnavailableError extends Error {
 // Fixed classifications only: never log the SDK message (it can include a URL/key).
 function classifyProviderFailure(error) {
   const text=String(error?.message||'');
+  if(/location.*not supported|region.*not supported|unsupported.*location/i.test(text))return 'PROVIDER_REGION_UNSUPPORTED';
   if(/api key.*expired|API_KEY_EXPIRED/i.test(text))return 'PROVIDER_KEY_EXPIRED';
   if(/api key not valid|API_KEY_INVALID|invalid api key/i.test(text))return 'PROVIDER_KEY_INVALID';
   if(/leaked|revoked/i.test(text))return 'PROVIDER_KEY_REVOKED';
