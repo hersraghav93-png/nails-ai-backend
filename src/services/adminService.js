@@ -15,7 +15,13 @@
 
 "use strict";
 
-const { getPool, query } = require("../db/pool");
+const { getPool, query: poolQuery } = require("../db/pool");
+const { AsyncLocalStorage } = require("node:async_hooks");
+// Scope multi-statement catalogue edits to one transaction. Public exports
+// must see either the complete old product or the complete new product.
+const catalogueTransaction = new AsyncLocalStorage();
+const query = (...args) => (catalogueTransaction.getStore()?.query(...args) || poolQuery(...args));
+const { assertStableIdentity } = require("./cataloguePublication");
 
 /**
  * Normalizes client IP address to valid PostgreSQL INET format.
@@ -1238,6 +1244,7 @@ async function updateAdminProduct(productId, updateData, adminUser, ipAddress) {
     throw err;
   }
   const existing = existingRes.rows[0];
+  assertStableIdentity(existing, updateData || {});
 
   const {
     name,
@@ -1884,3 +1891,26 @@ module.exports = {
   listBusinessSettings,
   listAuditLogs,
 };
+
+// Catalogue edits commit atomically; publication is an explicit owner operation.
+for (const name of ["createAdminProduct", "updateAdminProduct", "archiveAdminProduct", "toggleProductAvailability", "addProductImage", "deleteProductImage"]) {
+  const mutate = module.exports[name];
+  module.exports[name] = async (...args) => {
+    let result;
+    if (name === "toggleProductAvailability") {
+      // This operation already owns and commits its transaction.
+      result = await mutate(...args);
+    } else {
+      const client = await getPool().connect();
+      try {
+        await client.query("BEGIN");
+        result = await catalogueTransaction.run(client, () => mutate(...args));
+        await client.query("COMMIT");
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally { client.release(); }
+    }
+    return result;
+  };
+}

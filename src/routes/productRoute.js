@@ -18,6 +18,12 @@ const { calculateItemPricing } = require("../services/pricingEngine");
 const { getApprovedDesign } = require("../services/catalogueDesigns");
 
 const router = express.Router();
+const { RETIRED_SKUS, exportCatalogue } = require("../services/cataloguePublication");
+router.get("/publication", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try { res.json(await exportCatalogue()); }
+  catch { res.status(503).json({ error:"Catalogue publication is temporarily unavailable", code:"PUBLICATION_UNAVAILABLE" }); }
+});
 
 /**
  * GET /api/products
@@ -29,7 +35,7 @@ router.get("/", async (req, res) => {
     const safeLimit = Math.min(Math.max(parseInt(limit, 10) || 50, 1), 100);
     const safeOffset = Math.max(parseInt(offset, 10) || 0, 0);
 
-    const whereConditions = ["p.is_archived = FALSE"];
+    const whereConditions = ["p.is_archived = FALSE", "p.sku NOT IN ('PAR-009','CAS-004')"];
     const params = [];
     let paramIdx = 1;
 
@@ -158,6 +164,7 @@ router.get("/:sku", async (req, res) => {
     }
 
     const cleanSku = sku.trim();
+    if (RETIRED_SKUS.includes(cleanSku.toUpperCase())) return res.status(404).json({ code:"PRODUCT_NOT_FOUND", error:"Product not found" });
     const productRes = await query(
       `SELECT
          p.id,
@@ -175,7 +182,7 @@ router.get("/:sku", async (req, res) => {
          p.updated_at
        FROM products p
        JOIN product_categories pc ON pc.id = p.category_id
-       WHERE (UPPER(p.sku) = UPPER($1) OR p.id::text = $1) AND p.is_archived = FALSE;`,
+       WHERE (UPPER(p.sku) = UPPER($1) OR p.id::text = $1) AND p.is_archived = FALSE AND p.sku NOT IN ('PAR-009','CAS-004');`,
       [cleanSku]
     );
 
