@@ -23,6 +23,10 @@ const {updateAdminProduct,createAdminProduct}=require('../src/services/adminServ
   await query("UPDATE products SET is_archived=TRUE WHERE sku='WORK-002'");
   assert.equal((await exportCatalogue()).products.some(p=>p.sku==='WORK-002'),false);
   await assert.rejects(()=>updateAdminProduct(row.id,{slug:'recycled-slug'},{roles:['fixture']}),{code:'PUBLISHED_IDENTITY_IMMUTABLE'});
+  const active=(await query("SELECT id FROM products WHERE is_archived=FALSE AND sku='WORK-003'")).rows[0];
+  await query("INSERT INTO product_variants(product_id,shape,length,sizing_mode,price_adjustment,is_available) VALUES($1,'Oval','Short','Standard','NaN',TRUE) ON CONFLICT DO NOTHING",[active.id]);
+  await query("UPDATE product_variants SET price_adjustment='NaN' WHERE product_id=$1",[active.id]);
+  await assert.rejects(()=>exportCatalogue(),/Invalid public variant/);
   console.log('PASS atomic public export, 20 real fixture SKUs, prices, public allowlist, stable slug, updates, unavailability, retirement');
  } finally {await closePool();}
 })().catch(e=>{console.error(e);process.exitCode=1});
