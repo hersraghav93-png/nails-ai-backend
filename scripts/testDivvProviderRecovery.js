@@ -14,7 +14,13 @@ require("../src/db/pool").query = async () => ({
 });
 require("../src/services/bookingService").listAvailableServices = async () => [];
 
-const { initAiService, generateChatReply, DivvUnavailableError } = require("../src/services/aiService");
+const { initAiService, generateChatReply, DivvUnavailableError, classifyProviderFailure } = require("../src/services/aiService");
+test('provider diagnostics classify expired/restricted credentials without returning URLs or secrets',()=>{
+  assert.equal(classifyProviderFailure({status:400,message:'API key expired. key=synthetic-secret'}),'PROVIDER_KEY_EXPIRED');
+  assert.equal(classifyProviderFailure({status:400,message:'API key not valid. https://provider.invalid?key=synthetic-secret'}),'PROVIDER_KEY_INVALID');
+  assert.equal(classifyProviderFailure({status:403,message:'API_KEY_IP_ADDRESS_BLOCKED'}),'PROVIDER_KEY_RESTRICTED');
+  assert.equal(classifyProviderFailure({status:400,message:'Unknown diagnostic key=synthetic-secret'}),'PROVIDER_BAD_REQUEST');
+});
 
 test("Divv retries an upstream 503 with the same message and live pricing context", async (t) => {
   initAiService();

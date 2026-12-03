@@ -16,6 +16,19 @@ class DivvUnavailableError extends Error {
   }
 }
 
+// Fixed classifications only: never log the SDK message (it can include a URL/key).
+function classifyProviderFailure(error) {
+  const text=String(error?.message||'');
+  if(/api key.*expired|API_KEY_EXPIRED/i.test(text))return 'PROVIDER_KEY_EXPIRED';
+  if(/api key not valid|API_KEY_INVALID|invalid api key/i.test(text))return 'PROVIDER_KEY_INVALID';
+  if(/leaked|revoked/i.test(text))return 'PROVIDER_KEY_REVOKED';
+  if(/API_KEY_.*BLOCKED|not allowed.*api key|permission.denied/i.test(text))return 'PROVIDER_KEY_RESTRICTED';
+  if(/model.*not found|not found.*model|not supported.*generateContent/i.test(text))return 'PROVIDER_MODEL_UNAVAILABLE';
+  if(error?.status===429)return 'PROVIDER_QUOTA';
+  if(error?.status===400)return 'PROVIDER_BAD_REQUEST';
+  return 'PROVIDER_UNAVAILABLE';
+}
+
 async function loadLiveStudioFacts() {
   const [catalog, services] = await Promise.allSettled([
     query(`SELECT sku, name, category_id, description, base_price, is_available
@@ -317,7 +330,7 @@ Before you reply, apply these checks:
     } catch (error) {
       const timedOut = error instanceof GoogleGenerativeAIAbortError;
       const status = Number.isInteger(error.status) ? error.status : null;
-      console.warn("[Divv] Gemini request failed", { status, timedOut, attempt: attempt + 1 });
+      console.warn("[Divv] Gemini request failed", { status, timedOut, attempt: attempt + 1, code: classifyProviderFailure(error) });
       if (attempt >= backoff.length || (!timedOut && ![502, 503, 504].includes(status))) break;
       await delay(backoff[attempt]);
     }
@@ -340,6 +353,7 @@ function getKnowledgeStatus() {
 }
 
 module.exports = {
+  classifyProviderFailure,
   DivvUnavailableError,
   initAiService,
   loadKnowledgeDatabase,
