@@ -14,6 +14,7 @@
 "use strict";
 
 const express = require("express");
+const { rejectUnsupportedCoupon } = require("../services/checkoutPolicy");
 const { optionalAuth, requireAuth } = require("../middleware/auth");
 const {
   createOrderFromCart,
@@ -74,6 +75,7 @@ function resolveClaimSecret(req) {
  */
 router.post("/", optionalAuth, async (req, res) => {
   try {
+    rejectUnsupportedCoupon(req.body);
     const sessionToken = resolveSessionToken(req);
     const idempotencyKey = resolveIdempotencyKey(req);
     const userId = req.user ? req.user.id : null;

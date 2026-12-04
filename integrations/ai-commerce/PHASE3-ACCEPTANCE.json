@@ -1,0 +1,59 @@
+{
+  "capturedAt": "2026-12-04T19:19:27.040Z",
+  "branch": "feature/nbd-ai-commerce-phase1",
+  "tunnel": {
+    "name": "nbd-ai-commerce-test",
+    "id": "3b5b6113-4ce4-4cb1-9d3b-422f5f1ede74"
+  },
+  "dns": {
+    "hostname": "commerce-test.nailsbydivya.store",
+    "recordId": "c4df3d7fca51145f20cd6d5a11ca5bfa"
+  },
+  "backend": "127.0.0.1:8848",
+  "guard": "127.0.0.1:8850",
+  "database": "127.0.0.1:55483/nbd_ai_test_phase3",
+  "admissions": [
+    {
+      "kind": "challenge",
+      "synthetic": true,
+      "count": 3
+    }
+  ],
+  "durableInboxRows": 0,
+  "controls": {
+    "inference_killed": true,
+    "outbound_killed": true,
+    "marketing_killed": true
+  },
+  "dispatch": {
+    "attempts": 0,
+    "accepted": 0
+  },
+  "realInferenceCalls": 0,
+  "latestDraft": "NO_REAL_INBOUND_MESSAGE",
+  "publicInfrastructureEvidence": {
+    "verifiedTls": true,
+    "callbackNoStore": true,
+    "deniedRouteCount": 10,
+    "syntheticChallengeStatus": 200,
+    "syntheticSignedEmptyStatus": 200,
+    "invalidSignatureStatus": 401,
+    "wrongBusinessStatus": 403,
+    "createdCustomerMessages": 0
+  },
+  "databaseRestartEvidence": {
+    "outageStatus": 503,
+    "retryAfter": "5",
+    "persistedAfterRestart": true,
+    "recoveryStatus": 200
+  },
+  "fixtures": {
+    "operatorGroups": 15,
+    "promotionGroups": 15,
+    "offlineAuthTests": 9,
+    "phase1Groups": 22,
+    "phase2Groups": 21,
+    "checkoutOwnershipGroups": 17
+  },
+  "evidenceReport": "PHASE3-TEST-EVIDENCE.md"
+}

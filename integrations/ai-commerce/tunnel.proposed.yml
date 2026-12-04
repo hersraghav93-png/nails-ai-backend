@@ -1,0 +1,12 @@
+# PROPOSAL ONLY. No tunnel, DNS record, public hostname or public ingress has been created.
+# Requires separate approval before creating the named tunnel and this single DNS route.
+tunnel: REPLACE_WITH_APPROVED_NBD_TEST_TUNNEL_UUID
+credentials-file: C:/Users/Raghav/AppData/Local/NBD-AI-Commerce/tunnel/credentials.json
+ingress:
+  - hostname: commerce-test.nailsbydivya.store
+    service: http://127.0.0.1:8850
+    originRequest:
+      httpHostHeader: commerce-test.nailsbydivya.store
+  - service: http_status:404
+# Guard at 8850 forwards only signed Meta/Resend events and confirmation/unsubscribe token routes.
+# It cannot forward /ops, /tools, /chat, account/admin APIs or website session exchange.

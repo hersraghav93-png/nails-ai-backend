@@ -94,94 +94,14 @@ function extractHtmlKnowledge(htmlFilePath, pricingRegistry = {}) {
     else if (secId === "reviews" || secClass.includes("reviews")) category = "Client Reviews & Testimonials";
     else if (secId === "contact" || secClass.includes("contact")) category = "Contact Information & Studio Hours";
 
-    // 1. DIWALI OFFERS SECTION (`#diwali-offers`)
+    // Historical visual promotions are not authoritative commerce rules.
+    // Do not revive unsupported coupons, bundles or delivery promises when scanning an old frontend.
     if (secId === "diwali-offers" || secClass.includes("diwali-offers")) {
-      const diwaliHeading = cleanText($sec.find(".section-heading h2").text()) || "Festive offers, made for your plans.";
-      const diwaliSubtext = cleanText($sec.find(".section-subtext").text()) || "Choose your way to get festive-ready — at home across Delhi NCR or with handmade press-ons delivered across India.";
-
       sections.push({
-        id: `${fileName}#diwali-offers-overview`,
-        page: fileName,
-        section: "diwali-promotions",
-        title: "The Diwali Nail Edit: Active Festive Offers Overview",
-        category: "Promotions & Festive Offers (Diwali Edit)",
-        content: `The Diwali Nail Edit — Active Festive Offers Overview:
-${diwaliHeading}
-${diwaliSubtext}
-
-Confirmed Active Diwali Offers:
-1. Home Service from ₹499 (Delhi NCR: Delhi, Gurgaon, Noida)
-2. Press-on Nails from ₹599 (Pan-India delivery across India)
-3. Buy 2 Press-On Sets, Get 1 Set FREE (3rd set is complimentary ❤️)
-4. First Order: 10% OFF (welcome discount for first-time clients)
-5. Returning Clients: 15% OFF (festive thank-you for returning clients)
-6. Same-Day Delivery available in Delhi NCR (Pan-India delivery for outside Delhi NCR)
-
-Important Terms Note: All 6 offers are confirmed active as displayed on the website. Expiry dates, discount stacking/combination rules, and same-day delivery cut-off times are unspecified on the website. Customers should message Divya on WhatsApp to confirm details or place an order.`,
-        keywords: extractKeywords("diwali", "festive", "offers", "promotions", "discounts", "home service", "press-on", "free", "same-day delivery")
-      });
-
-      $sec.find(".diwali-offer-card").each((oIdx, cardEl) => {
-        const $c = $(cardEl);
-        const cardTitle = cleanText($c.find("h3, h4, .diwali-card-title").text());
-        const cardSubtext = cleanText($c.find(".diwali-card-subtext, p").not(".diwali-card-tag, h3, h4").text());
-        const badge = cleanText($c.find(".badge, .diwali-card-tag, .free-lead, .badge-free").text());
-        const href = $c.attr("href") || "";
-
-        let offerSlug = `offer-${oIdx + 1}`;
-        let offerType = "General Festive Promotion";
-        let regularVsPromo = "";
-        let conditions = "Confirmed active Diwali offer on website. Expiry date is unspecified. Stacking with other discounts is unspecified.";
-
-        if (cardTitle.includes("Home Service")) {
-          offerSlug = "home-service-499";
-          offerType = "Home Service (At-Home Appointments in Delhi NCR)";
-          regularVsPromo = "Promotional price starts at ₹499 for at-home appointments in Delhi, Gurgaon, and Noida. Regular pricing varies depending on the specific nail service or extension set selected.";
-        } else if (cardTitle.includes("Press-on") && cardTitle.includes("599")) {
-          offerSlug = "press-on-from-599";
-          offerType = "Handmade Press-On Nails (Pan-India Delivery)";
-          regularVsPromo = "Promotional starting rate is ₹599. Regular catalog press-on nail sets range from ₹699 to ₹1399.";
-        } else if (cardTitle.includes("Buy 2")) {
-          offerSlug = "buy-2-get-1-free";
-          offerType = "Multi-Set Inquiry Policy";
-          regularVsPromo = "Individual sets receive the flat ₹599 promotional price. Automated bundle discounts are not configured in checkout.";
-          conditions = "Manual Confirmation Required. Inquire on WhatsApp for custom bulk or bridal party sets.";
-        } else if (cardTitle.includes("First Order")) {
-          offerSlug = "first-order-10-off";
-          offerType = "Welcome Promotion Policy";
-          regularVsPromo = "All 22 press-on designs already receive the verified flat promotional rate of ₹599 (regular catalog prices ₹699–₹1,399). No automated welcome coupon is active in checkout.";
-          conditions = "Unverified / Consult Artist. Special welcome discounts must be discussed directly with Divya.";
-        } else if (cardTitle.includes("Returning Clients")) {
-          offerSlug = "returning-clients-15-off";
-          offerType = "Returning Client Policy";
-          regularVsPromo = "The loyalty program is currently disabled in backend settings pending business approval. Returning client discounts are not automatically available.";
-          conditions = "Inactive / Pending business approval. Clients should consult Divya directly via WhatsApp for personalized bookings.";
-        } else if (cardTitle.includes("Same-Day Delivery")) {
-          offerSlug = "same-day-delivery-delhi-ncr";
-          offerType = "Express Delivery Service";
-          regularVsPromo = "Same-day delivery is available strictly in Delhi NCR. Outside Delhi NCR, standard Pan-India delivery applies.";
-          conditions += " Delivery cut-off times and specific expedited fees are unspecified on the website; confirm via WhatsApp.";
-        }
-
-        const content = `Offer: ${cardTitle}
-Offer Type: ${offerType}
-Active Status: Confirmed Active (Diwali Promotion)
-Website Description: ${cardSubtext}${badge ? ` [Special Badge: ${badge}]` : ""}
-Regular vs Promotional Pricing: ${regularVsPromo}
-Terms & Eligibility: ${conditions}
-Booking / WhatsApp Link: ${href}`;
-
-        sections.push({
-          id: `${fileName}#diwali-${offerSlug}`,
-          page: fileName,
-          section: "diwali-promotions",
-          offerTitle: cardTitle,
-          offerType: offerType,
-          title: `Diwali Offer: ${cardTitle}`,
-          category: "Promotions & Festive Offers (Diwali Edit)",
-          content,
-          keywords: extractKeywords(cardTitle, cardSubtext, badge, offerType, "diwali", "festive", "promotion", "discount", "offer")
-        });
+        id: `${fileName}#offer-policy`, page: fileName, section: "offer-policy",
+        title: "Current offer verification", category: "Commerce verification policy",
+        content: "Use current backend catalogue and service facts for prices and eligible automatic discounts. Coupon redemption and automatic bundle or loyalty discounts are not supported by checkout. Shipping charges and booking availability require the existing checkout or staff confirmation. Historical visual promotions do not establish a current offer.",
+        keywords: extractKeywords("offers", "pricing", "coupon", "promotion", "shipping")
       });
       return;
     }

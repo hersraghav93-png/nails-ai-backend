@@ -1,0 +1,62 @@
+# TEMPLATE ONLY. Never copy the personal Hermes home, auth.json, hooks or plugins.
+# Requires an isolated OS account/container and a fresh HERMES_HOME per execution.
+# Inference is disabled in the NBD orchestrator independently of this template.
+model:
+  provider: openai
+  default: REPLACE_WITH_OWNER_APPROVED_GPT_MODEL
+agent:
+  max_turns: 4
+  disabled_toolsets:
+    - terminal
+    - file
+    - code_execution
+    - browser
+    - web
+    - search
+    - x_search
+    - memory
+    - context_engine
+    - session_search
+    - skills
+    - cronjob
+    - delegation
+    - computer_use
+    - connections
+    - catalog
+    - project
+    - desktop_ui
+    - kanban
+    - bot_room
+    - todo
+    - clarify
+    - vision
+    - video
+    - image_gen
+    - tts
+    - discord
+    - discord_admin
+    - feishu_doc
+    - feishu_drive
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+  provider: ""
+auxiliary:
+  background_review:
+    enabled: false
+plugins:
+  enabled: []
+  auto_update_check_hours: 0
+  auto_apply: false
+platform_toolsets:
+  api_server: [mcp-nbd]
+  cli: [mcp-nbd]
+mcp_servers:
+  nbd:
+    command: node
+    # Replace this with the absolute path to the reviewed, read-only mounted bridge.
+    args: [/REPLACE_WITH_ABSOLUTE_PATH/mcp-bridge.cjs]
+    tools:
+      include: [catalogue_search, product_quote, services_list, booking_request_windows, human_request]
+      resources: false
+      prompts: false
