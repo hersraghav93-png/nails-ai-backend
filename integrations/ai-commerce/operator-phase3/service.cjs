@@ -11,7 +11,7 @@ class OperatorService {
     this.store = store; this.config = config; this.outbound = outbound; this.transport = transport; this.approvalPublicKey = approvalPublicKey;
   }
   async overview() {
-    const inbox = (await this.store.pool.query(`SELECT i.id,i.conversation_id,i.kind,i.status,i.attempts,i.provider_at,c.state,c.support_consent,c.version,
+    const inbox = (await this.store.pool.query(`SELECT i.id,i.conversation_id,i.kind,i.status,i.attempts,i.provider_at,c.channel,c.state,c.support_consent,c.version,
       r.status AS review_status,r.intent,r.language,r.outbox_id FROM nbd_ai.inbox i JOIN nbd_ai.conversations c ON c.id=i.conversation_id
       LEFT JOIN nbd_ai.operator_reviews r ON r.event_id=i.id ORDER BY i.sequence DESC LIMIT 100`)).rows;
     const deliveries = (await this.store.pool.query(`SELECT o.id,o.status,o.approved,o.attempts,o.provider_accepted_at,o.created_at,

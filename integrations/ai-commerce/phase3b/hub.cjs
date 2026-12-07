@@ -1,0 +1,38 @@
+"use strict";
+const express=require('express'),crypto=require('node:crypto');const {equal,fault}=require('../config.cjs');
+function createHub({store,config,core,operator,previewService,promotions,resolvePromotionProof,lifecycle,origin}){
+ const target=new URL(origin);if(target.protocol!=='http:'||target.hostname!=='127.0.0.1'||target.origin!==origin)throw fault('LOCAL_HUB_REQUIRED');
+ const r=express.Router();
+ r.use((req,res,next)=>{res.set({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'});
+  if(!['127.0.0.1','::ffff:127.0.0.1','::1'].includes(req.socket.remoteAddress)||req.get('host')!==target.host||(req.get('origin')&&req.get('origin')!==origin)||(req.get('sec-fetch-site')&&!['same-origin','none'].includes(req.get('sec-fetch-site'))))return next(fault('LOCAL_HUB_ONLY',403));next();});
+ r.get('/',(req,res)=>{const nonce=crypto.randomBytes(16).toString('base64');res.set('Content-Security-Policy',`default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`);res.type('html').send(page(nonce));});
+ r.use((req,res,next)=>equal(req.get('authorization'),'Bearer '+config.opsKey)?next():next(fault('OPERATOR_AUTH_REQUIRED',401)));
+ r.use(express.json({limit:'12kb',strict:true}));
+ const call=fn=>(req,res,next)=>Promise.resolve(fn(req,res)).catch(next);
+ r.get('/snapshot',call(async(req,res)=>res.json({controls:(await store.pool.query('SELECT inference_killed,outbound_killed,marketing_killed FROM nbd_ai.controls WHERE id=true')).rows[0],overview:await operator.overview(),lifecycle:(await store.pool.query('SELECT id,kind,status,reason,attempts,available_at FROM nbd_ai.lifecycle_jobs ORDER BY created_at DESC LIMIT 100')).rows,
+  readiness:{provider:'simulated_or_deterministic',realMessaging:'disabled',promotions:promotions?'verified_admin_adapter_required':'isolated_fixture_console_ready',lifecycle:lifecycle?'backend_adapter_configured':'authoritative_state_adapter_required',accountLinking:'dual_verified_proof_adapter_required'},sendAllowed:false})));
+ r.get('/facts',call(async(req,res)=>{const c=await core.facts.load('catalogue');res.json({catalogue:c,newPromotions:'inactive_until_owner_approved',shipping:'confirmed_separately',finalPayable:null,sendAllowed:false});}));
+ r.get('/event/:id',call(async(req,res)=>{
+  if(!/^[a-f0-9]{64}$/.test(req.params.id))throw fault('INVALID_EVENT_ID');
+  const preview=(await store.pool.query('SELECT conversation_id,admission FROM nbd_ai.divv2_events WHERE event_id=$1',[req.params.id])).rows[0];
+  if(preview){if(!previewService)throw fault('PREVIEW_CONTROLLER_REQUIRED',503);const route=config.testBindings.find(b=>previewService.conversation(b)===preview.conversation_id);if(!route)throw fault('UNAPPROVED_TEST_BINDING',403);
+   return res.json({controller:'divv2',admission:preview.admission,...await previewService.transcript(route),sendAllowed:false});}
+  res.json({controller:'operator',...await operator.review(req.params.id)});
+ }));
+ r.post('/control',call(async(req,res)=>{const b=req.body;if(!b||Object.keys(b).some(k=>!['conversationId','action','evidence'].includes(k)))throw fault('INVALID_CONTROL');res.json(await store.control(b.conversationId,b.action,b.evidence));}));
+ r.get('/lifecycle/:id',call(async(req,res)=>{if(!lifecycle)throw fault('AUTHORITATIVE_LIFECYCLE_ADAPTER_REQUIRED',503);res.json(await lifecycle.review(req.params.id));}));
+ r.post('/preview',call(async(req,res)=>{if(!req.body||Object.keys(req.body).some(k=>k!=='text'))throw fault('INVALID_PREVIEW');res.json(await core.reply({channel:'website',accountId:'nbd-divv2-local',subjectId:'owner-preview',text:req.body.text}));}));
+ r.post('/kill',call(async(req,res)=>res.json(await operator.outbound.kill(req.body?.reason))));
+ r.post('/lifecycle/tick',call(async(req,res)=>{if(!lifecycle)throw fault('AUTHORITATIVE_LIFECYCLE_ADAPTER_REQUIRED',503);res.json(await lifecycle.tick());}));
+ if(promotions&&resolvePromotionProof)r.use('/promotions',require('./promotion-console/router.cjs').createRouter({console:promotions,resolveProof:resolvePromotionProof}));
+ r.use((err,req,res,next)=>res.status(err.status||400).json({error:/^[A-Z_]{3,80}$/.test(err.code||'')?err.code:'LOCAL_HUB_REQUEST_FAILED'}));return r;
+}
+function page(nonce){return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>NBD local commerce workspace</title>
+<style nonce="${nonce}">body{font:16px system-ui;max-width:1080px;margin:32px auto;padding:0 20px;background:#faf7f9;color:#29232a}a,button,input{font:inherit;min-height:44px}button{padding:10px 18px;margin:6px;cursor:pointer}input{min-width:280px}pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #ded6dc;padding:20px;background:white}nav{display:flex;gap:24px;flex-wrap:wrap}label{display:block;margin:20px 0}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #70516b}</style>
+<h1>NBD local commerce workspace</h1><p>Review and test assistance here. Customer messaging, campaigns and paid inference remain disabled.</p><nav><a href="/divv2/">Divv 2.0 chat preview</a><a href="http://127.0.0.1:8848/operator/" target="_blank" rel="noreferrer">Conversation review and takeover</a><a href="/offers-info">Inactive promotion console</a></nav>
+<label>Local operator key <input id="key" type="password" autocomplete="off"></label><p>The key stays in page memory. No website customer account or personal agent is connected.</p>
+<button id="refresh">Refresh conversations, failures and delivery status</button><button id="facts">Read current catalogue facts</button><button id="kill">Pause all automation</button><p id="notice" role="status"></p><div id="conversations"></div><div id="actions"></div><pre id="output">Choose a review action.</pre>
+<script nonce="${nonce}">const $=x=>document.getElementById(x);let selected;
+function controls(data){selected=data.conversationId||data.conversation?.id;if(!selected)return;$('actions').replaceChildren();for(const [name,action]of [['Pause for human','takeover'],['Record support consent','support_grant'],['Revoke support consent','support_revoke'],['Resume after review','resume']]){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{const evidence=prompt('Record explicit consent or review evidence; no secrets');if(evidence)api('control',{conversationId:selected,action,evidence});};$('actions').append(b);}}
+async function api(path,body){try{$('notice').textContent='Loading local review…';const r=await fetch('/hub/'+path,{method:body?'POST':'GET',cache:'no-store',headers:{Authorization:'Bearer '+$('key').value,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Error(d.error||'Request rejected');$('output').textContent=JSON.stringify(d,null,2);if(path==='snapshot'){$('conversations').replaceChildren();$('actions').replaceChildren();for(const e of d.overview.inbox){const b=document.createElement('button');b.textContent=e.channel+' · '+e.kind+' · '+e.status+' · '+e.id.slice(0,10);b.onclick=()=>api('event/'+e.id);$('conversations').append(b);}}if(path.startsWith('event/'))controls(d);$('notice').textContent='Review loaded. Nothing sent.';}catch(e){$('notice').textContent=e.message;}}$('refresh').onclick=()=>api('snapshot');$('facts').onclick=()=>api('facts');$('kill').onclick=()=>{const reason=prompt('Reason for pausing automation (no secrets)');if(reason)api('kill',{reason});};</script></html>`;}
+module.exports={createHub};

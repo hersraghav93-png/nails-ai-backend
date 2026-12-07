@@ -49,12 +49,17 @@ if ($Action -in @('CopyVerification','CopyOperator')) {
   [Windows.Forms.MessageBox]::Show($message,'NBD private test setup') | Out-Null; exit
 }
 if ($Name -notin @('appSecret','accessToken')) { throw 'Only Meta test secrets can be prompted' }
-if ($Name -eq 'accessToken' -and !$ExposedAuthorizationRevoked) { throw 'Revoke the exposed test authorization first, then explicitly confirm that local step. No token was requested or stored.' }
 $form=New-Object Windows.Forms.Form; $form.Text='NBD AI Commerce — private test secret'; $form.Width=510; $form.Height=210; $form.StartPosition='CenterScreen'
 $label=New-Object Windows.Forms.Label; $label.Left=18; $label.Top=18; $label.Width=460; $label.Height=48
 $label.Text=if($Name -eq 'appSecret'){'Paste the App Secret for NBD AI Commerce Test (App 3554620398049239). It stays encrypted for this Windows user, outside source control.'}else{'Paste a FRESH least-privilege Meta TEST token. Never reuse the exposed token. This does not enable sending.'}
 $box=New-Object Windows.Forms.TextBox; $box.Left=18; $box.Top=78; $box.Width=455; $box.UseSystemPasswordChar=$true
 $save=New-Object Windows.Forms.Button; $save.Text='Save privately'; $save.Left=325; $save.Top=118; $save.Width=145
-$save.Add_Click({ if($box.Text.Length -lt 32){return}; $updates[$Name]=Seal-Value $box.Text.Trim(); Save-Values; if($Name -eq 'accessToken'){@{provisionedAt=[DateTime]::UtcNow.ToString('o'); exposedAuthorizationRevoked=$true; appId='3554620398049239'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $privateRoot 'token-provenance.json') -Encoding UTF8}; $box.Clear(); $form.Close() })
+if($Name -eq 'accessToken'){
+ $form.Height=310;$label.Height=90;$box.Top=112;$save.Top=214
+ $label.Text='Only for NBD AI Commerce Test (3554620398049239). Revoke the screenshot-exposed test authorization first, then generate a NEW temporary token limited to test assets. Paste it below. This stores locally with DPAPI and does not enable sending.'
+ $revoked=New-Object Windows.Forms.CheckBox;$revoked.Left=18;$revoked.Top=150;$revoked.Width=455;$revoked.Height=52;$revoked.Text='I revoked the exposed test authorization and generated this NEW test token.';$revoked.Checked=$false
+ $save.Enabled=$false;$revoked.Add_CheckedChanged({$save.Enabled=$revoked.Checked});$form.Controls.Add($revoked)
+}
+$save.Add_Click({ if($box.Text.Length -lt 32 -or ($Name -eq 'accessToken' -and !$revoked.Checked)){return}; $updates[$Name]=Seal-Value $box.Text.Trim(); Save-Values; if($Name -eq 'accessToken'){@{provisionedAt=[DateTime]::UtcNow.ToString('o'); exposedAuthorizationRevoked=$true; appId='3554620398049239'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $privateRoot 'token-provenance.json') -Encoding UTF8}; $box.Clear(); $form.Close() })
 $form.Controls.AddRange(@($label,$box,$save)); $form.AcceptButton=$save
 [void]$form.ShowDialog()

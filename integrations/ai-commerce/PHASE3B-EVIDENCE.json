@@ -1,0 +1,56 @@
+{
+  "capturedAt": "2026-12-07T21:15:43.407Z",
+  "branch": "feature/nbd-ai-commerce-phase1",
+  "baseCommit": "6e02e60",
+  "externalWorkDeferredByOwner": true,
+  "controls": {
+    "inference_killed": true,
+    "outbound_killed": true,
+    "marketing_killed": true
+  },
+  "lifecycleKilled": true,
+  "localPreview": {
+    "url": "http://127.0.0.1:8860/hub/",
+    "admissions": [
+      {
+        "admission": "local_preview",
+        "count": 3
+      }
+    ],
+    "actualBackendFactsRead": true,
+    "verifiedCatalogueProducts": 20,
+    "verifiedSku": "WORK-002",
+    "verifiedUnitPriceINR": 599,
+    "duplicateSameEventObserved": true
+  },
+  "providerAcceptance": {
+    "inheritedMetaChallenge": 200,
+    "inheritedDashboardRejected": 403,
+    "physicalWhatsAppInboxRows": 0,
+    "dispatch": {
+      "attempts": 0,
+      "accepted": 0
+    },
+    "NbdInferenceReservations": 0,
+    "subscriptionApiChecks": "deferred",
+    "publication": "not_performed; requirement not established"
+  },
+  "tests": {
+    "evidenceType": "observed successful test commands in this phase, not rerun by collector",
+    "intelligenceUnitTests": 6,
+    "multilingualScenarios": 30,
+    "offlineAuthTests": 9,
+    "divv2Groups": 16,
+    "lifecycleGroups": 16,
+    "promotionConsoleGroups": 14,
+    "existingPromotionGroups": 15,
+    "existingOperatorDispatcherGroups": 15,
+    "operatorHubSuite": "passed",
+    "phase3IngressSuite": "passed",
+    "browser": "mocked-API mobile/desktop passed"
+  },
+  "newCloudResources": 0,
+  "newPaidServices": 0,
+  "productionDeployment": false,
+  "setupChecklist": "SETUP-CHECKLIST.md"
+}

@@ -1,5 +1,7 @@
 # NBD AI Commerce — Phase 1
 
+Phase 3B local workspace, shared multilingual intelligence, channel adapters, inactive offer console and lifecycle scheduler: [PHASE3B.md](PHASE3B.md). External credentials/provider acceptance were deferred by the owner; the single remaining setup list is [SETUP-CHECKLIST.md](SETUP-CHECKLIST.md).
+
 Current supervised test implementation: [PHASE3.md](PHASE3.md), [Meta setup and acceptance](PHASE3-META-ACCEPTANCE.md), [evidence](PHASE3-TEST-EVIDENCE.md). Phase 3 provisions the approved WhatsApp-only test ingress; real Meta inbound acceptance is still pending. The sections below are historical baselines.
 
 Phase 2 implementation, runtime verification, offer corrections and remaining gates are recorded in [PHASE2.md](PHASE2.md). The sections below preserve the Phase 1 baseline and its original limitations.

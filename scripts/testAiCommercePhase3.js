@@ -40,7 +40,7 @@ async function main(){
  const conv=identity(config,'conversation','whatsapp','1415796158291311','917307622189');
  await request('/meta/whatsapp',{body:payload('stop-fixture','STOP')});assert.equal((await query('SELECT state FROM nbd_ai.conversations WHERE id=$1',[conv])).rows[0].state,'blocked');
  await request('/meta/whatsapp',{body:payload('human-fixture','human')});assert.equal((await query('SELECT support_consent FROM nbd_ai.conversations WHERE id=$1',[conv])).rows[0].support_consent,false);
- const {event}=require('../integrations/ai-commerce/meta.cjs');for(const stop of ['STOP!','band karo','मैसेज बंद करो','रोकें'])assert.equal(event(config,'whatsapp','1415796158291311','917307622189',k(),stop,Date.now()).kind,'stop');
+ const {event}=require('../integrations/ai-commerce/meta.cjs');for(const stop of ['STOP!','band karo','messages band karo','मैसेज बंद करो','रोकें'])assert.equal(event(config,'whatsapp','1415796158291311','917307622189',k(),stop,Date.now()).kind,'stop');
  for(const human of ['team se baat','टीम से बात','mujhe divya se baat karni hai'])assert.equal(event(config,'whatsapp','1415796158291311','917307622189',k(),human,Date.now()).kind,'human');
  assert.deepEqual((await query('SELECT inference_killed,outbound_killed,marketing_killed FROM nbd_ai.controls')).rows[0],{inference_killed:true,outbound_killed:true,marketing_killed:true});
  const {DurableReceipts}=require('../integrations/ai-commerce/phase3/receipts.cjs');let matched=false;

@@ -16,7 +16,7 @@ function event(config, channel, accountId, subjectId, messageId, text, time, ech
   const timestamp = Number(time);
   if (!Number.isFinite(timestamp) || timestamp <= 0 || timestamp > now + 300000) throw fault("INVALID_TIMESTAMP");
   const clean = text.trim().toLowerCase().replace(/[.!?।]+$/u, "").trim();
-  const stopped = /^(stop|unsubscribe|opt out|stop messages|stop messaging|do not message me|don't message me|no more messages|band karo|message band karo|बंद करो|रोकें|मैसेज बंद करो|संदेश बंद करो)$/u.test(clean);
+  const stopped = /^(stop|unsubscribe|opt out|stop messages|stop messaging|do not message me|don't message me|no more messages|band karo|message band karo|messages band karo|बंद करो|रोकें|मैसेज बंद करो|संदेश बंद करो)$/u.test(clean);
   const human = /^(human|agent|talk to divya|talk to a human|team se baat|divya se baat|mujhe divya se baat karni hai|टीम से बात|इंसान|एजेंट)$/u.test(clean);
   const kind = stopped ? "stop" : echo || human ? "human" : text ? "text" : "unsupported";
   return { id: identity(config, "event", channel, accountId, messageId),

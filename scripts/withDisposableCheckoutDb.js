@@ -18,6 +18,10 @@ const suites = [
   "testAiCommerceOperatorPhase3",
   "testAiCommercePromotions",
   "testAiCommercePhase3",
+  "testAiCommerceDivv2",
+  "testAiCommerceLifecycle3b",
+  "testAiCommercePromotionConsole3b",
+  "testAiCommerceHub3b",
   "testDivvQuality",
   "testCataloguePublication",
   "testMigrationApproval", "testBackend", "testCatalogCheckoutPricing", "testCheckoutOwnership", "testCommerce", "testStorefrontCustomerJourneys",
@@ -93,6 +97,8 @@ async function run() {
   const pw = path.join(dir, "init-password");
   const bin = process.argv[2] || "";
   const requested = process.argv.slice(3);
+  const serveFixture=requested.at(-1)==='--serve-fixture';if(serveFixture)requested.pop();
+  if(serveFixture&&(requested.length!==1||requested[0]!=='testAiCommercePromotionConsole3b'))throw new Error('Fixture UI is limited to the disposable promotion console suite');
   if (requested.some(suite => !suites.includes(suite))) throw new Error("Unknown test suite");
   const selected = requested.length ? requested : suites;
   const env = {};
@@ -119,7 +125,7 @@ async function run() {
       env.PGDATABASE = "checkout_" + i;
       pg("createdb", ["--maintenance-db=postgres", env.PGDATABASE]);
       command(process.execPath, [__filename, "--schema", suite]);
-      command(process.execPath, ["-r", __filename, path.join(__dirname, suite + ".js")]);
+      command(process.execPath, ["-r", __filename, path.join(__dirname, suite + ".js"), ...(serveFixture?["--serve-fixture"]:[])]);
     }
   } finally {
     if (fs.existsSync(path.join(data, "postmaster.pid"))) pg("pg_ctl", ["-D", data, "-m", "fast", "-w", "stop"]);
