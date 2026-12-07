@@ -2,6 +2,8 @@
 
 Verified 4 December 2026. No sign-in, registration, token exchange/refresh, model-entitlement probe, inference or billing action occurred. No personal credential file or session was opened in this investigation.
 
+Rechecked 8 December against the official plan-usage overview, preview limitations and usage-controls documentation. The applicable constraints remain: the documented local/OSS authorization route does not establish this customer-facing gateway's eligibility, plan usage shares Work/Codex allowance, and `max_output_tokens` remains unsupported. No new authorization or inference was attempted. Existing nine offline protocol tests passed again. This recheck does not require repeating the completed Hermes architecture audit.
+
 ## Current decision
 
 Real GPT inference remains disabled. A supported **separate application authorization** mechanism exists, but a suitable entitlement for this customer-facing NBD workload has not been established under the owner's present constraints. Continue real messaging acceptance with deterministic grounded drafts and the existing simulator.

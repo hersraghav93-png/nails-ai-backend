@@ -64,6 +64,20 @@ async function main(){
  assert.equal((await worker.tick()).prepared,2);assert.equal((await query('SELECT count(*)::int n FROM nbd_ai.drafts')).rows[0].n,2);
  assert.equal((await query('SELECT count(*)::int n FROM nbd_ai.outbox')).rows[0].n,0);
  assert.equal((await worker.tick()).prepared,0);
+ await query('CREATE TABLE nbd_ai.phase3_admissions(kind text,synthetic boolean,event_id text)');
+ const {acceptInbound}=require('../integrations/ai-commerce/phase3/accept-inbound.cjs');
+ await assert.rejects(()=>acceptInbound({pool:getPool(),config}),{code:'REAL_INBOUND_NOT_YET_OBSERVED'});
+ const firstEvent=(await query("SELECT id FROM nbd_ai.inbox WHERE kind='text' ORDER BY sequence LIMIT 1")).rows[0];
+ await query("INSERT INTO nbd_ai.phase3_admissions(kind,synthetic,event_id) VALUES('text',false,$1)",[firstEvent.id]); // Entire DB is synthetic fixture.
+ const accepted=await acceptInbound({pool:getPool(),config});assert.equal(accepted.testBindingVerified,true);assert.equal(accepted.durableInboxVerified,true);
+ assert.deepEqual(accepted.duplicateReplay,{accepted:0,duplicates:1,newInboxRows:0,source:'trusted-local-replay'});
+ assert.equal(accepted.sendAllowed,false);assert.equal(accepted.conversation.supportConsent,false);assert.equal(accepted.providerRetryObserved,false);
+ await query('UPDATE nbd_ai.operator_reviews SET digest=$2 WHERE event_id=$1',[firstEvent.id,'0'.repeat(64)]);
+ await assert.rejects(()=>acceptInbound({pool:getPool(),config}),{code:'CURRENT_DETERMINISTIC_REVIEW_DRAFT_REQUIRED'});
+ await query('UPDATE nbd_ai.operator_reviews SET digest=$2 WHERE event_id=$1',[firstEvent.id,accepted.draft.digest]);
+ await query('UPDATE nbd_ai.controls SET outbound_killed=false WHERE id=true');
+ await assert.rejects(()=>acceptInbound({pool:getPool(),config}),{code:'ACCEPTANCE_KILL_SWITCHES_REQUIRED'});
+ await query('UPDATE nbd_ai.controls SET outbound_killed=true WHERE id=true');
  const corrupt=event(config,'whatsapp','1415796158291311','917307622189','corrupt-review-fixture','Sizing question',Date.now());await app.store.ingest([corrupt]);await query("UPDATE nbd_ai.inbox SET ciphertext='corrupt' WHERE id=$1",[corrupt.id]);
  for(let attempt=1;attempt<=3;attempt++){await query('UPDATE nbd_ai.inbox SET available_at=now() WHERE id=$1',[corrupt.id]);await worker.tick();const row=(await query('SELECT attempts,status FROM nbd_ai.inbox WHERE id=$1',[corrupt.id])).rows[0];assert.equal(row.attempts,attempt);assert.equal(row.status,attempt===3?'dead':'pending');}
  console.log('PASS Phase 3 guard: 10 denied routes, challenge, signature, WABA/phone/recipient binding, body cap, committed inbox, duplicates, outage/retry, STOP/human, all kill switches');

@@ -1,0 +1,86 @@
+{
+  "clientDate": "2026-12-08",
+  "timezone": "Asia/Calcutta",
+  "capturedAt": "2026-12-07T20:28:34.319Z",
+  "baseCommit": "d0c6c3e",
+  "branch": "feature/nbd-ai-commerce-phase1",
+  "resourcesReused": {
+    "tunnelId": "3b5b6113-4ce4-4cb1-9d3b-422f5f1ede74",
+    "dnsRecordId": "c4df3d7fca51145f20cd6d5a11ca5bfa",
+    "database": "127.0.0.1:55483/nbd_ai_test_phase3",
+    "backend": "127.0.0.1:8848",
+    "guard": "127.0.0.1:8850"
+  },
+  "newCloudResources": 0,
+  "controls": {
+    "inference_killed": true,
+    "outbound_killed": true,
+    "marketing_killed": true
+  },
+  "admissions": [
+    {
+      "kind": "challenge",
+      "synthetic": false,
+      "count": 1
+    },
+    {
+      "kind": "challenge",
+      "synthetic": true,
+      "count": 4
+    }
+  ],
+  "inboxSampleCount": 0,
+  "dispatch": {
+    "attempts": 0,
+    "accepted": 0
+  },
+  "realInferenceCalls": 0,
+  "realMetaChallengeObserved": true,
+  "latestDraftStatus": "NO_REAL_INBOUND_MESSAGE",
+  "publicProbe": {
+    "observedAt": "2026-12-07T20:07:37.695Z",
+    "tlsVerified": true,
+    "callbackNoStore": true,
+    "deniedRoutes": 10,
+    "syntheticChallengeStatus": 200,
+    "syntheticSignedEmptyStatus": 200,
+    "invalidSignatureStatus": 401,
+    "wrongBusinessStatus": 403,
+    "createdCustomerMessages": 0
+  },
+  "report": "RESUME-2026-12-08.md",
+  "metaRegistration": {
+    "challengeStatus": 200,
+    "observedAt": "2026-12-07T20:18:30.240Z"
+  },
+  "dashboardTest": {
+    "source": "owner-correlated Meta Incoming Message test",
+    "ownerReportedWebhookFieldVersion": "v27.0",
+    "ownerReportedSyntheticPhoneId": "123456123",
+    "responses": [
+      {
+        "at": "2026-12-07T20:23:01.082Z",
+        "status": 403,
+        "code": "BACKEND_RESPONSE"
+      },
+      {
+        "at": "2026-12-07T20:23:32.676Z",
+        "status": 403,
+        "code": "BACKEND_RESPONSE"
+      }
+    ],
+    "signatureEvidence": "For the reported POST, forwarding occurs only after raw-body HMAC verification; raw headers/body and exact backend error are not retained",
+    "accountBinding": "Synthetic phone is outside approved binding; backend rejected before admission",
+    "customerAdmissionCounts": {
+      "inbox": 0,
+      "conversations": 0,
+      "routes": 0,
+      "drafts": 0,
+      "outbox": 0,
+      "consent_events": 0
+    },
+    "physicalCustomerOriginVerified": false
+  },
+  "appMode": "owner-confirmed unpublished; dashboard-only notification warning",
+  "remainingBoundary": "Physical test-recipient admission and approved reply remain unverified; no publication or sending enabled"
+}
