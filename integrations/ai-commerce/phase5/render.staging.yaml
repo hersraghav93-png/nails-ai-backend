@@ -1,0 +1,43 @@
+# Reviewed configuration for the EXISTING service; never sync against production.
+services:
+  - type: web
+    name: nailsbydivya-staging-api
+    runtime: node
+    region: singapore
+    plan: free
+    branch: feature/nbd-ai-commerce-phase1
+    autoDeployTrigger: "off"
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: staging
+      - key: WHATSAPP_SENDS_ENABLED
+        value: "false"
+      - key: ALLOWED_ORIGINS
+        value: https://nailsbydivya-staging.pages.dev
+      - key: CORS_ORIGIN
+        value: https://nailsbydivya-staging.pages.dev
+      - key: FRONTEND_BASE_URL
+        value: https://nailsbydivya-staging.pages.dev
+      - key: NBD5_ENABLED
+        value: "false"
+      - key: NBD5_OPERATOR_ENABLED
+        value: "false"
+      - key: NBD5_STOREFRONT_ORIGIN
+        value: https://nailsbydivya-staging.pages.dev
+      - key: NBD5_BACKEND_ORIGIN
+        value: https://nailsbydivya-staging-api.onrender.com
+      - key: NBD5_DATABASE_URL
+        sync: false
+      - key: NBD5_IDENTITY_KEY
+        sync: false
+      - key: NBD5_CSRF_KEY
+        sync: false
+      - key: NBD5_OPERATOR_KEY
+        sync: false
+      - key: NBD5_DATA_KEY
+        sync: false
+      - key: NBD5_PROXY_KEY
+        sync: false

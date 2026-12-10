@@ -1,0 +1,129 @@
+{
+  "source": "https://nails-ai-backend.onrender.com/api/products/publication",
+  "readOnly": true,
+  "productCount": 20,
+  "currency": "INR",
+  "prices": [
+    {
+      "sku": "CAS-005",
+      "basePrice": 799,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "CAS-007",
+      "basePrice": 1199,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "CAS-008",
+      "basePrice": 1199,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "PAR-0010",
+      "basePrice": 1299,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "PAR-0011",
+      "basePrice": 799,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "PAR-003",
+      "basePrice": 1299,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "PAR-004",
+      "basePrice": 1299,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "PAR-008",
+      "basePrice": 999,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "WED-001",
+      "basePrice": 999,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "WED-002",
+      "basePrice": 799,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "WED-005",
+      "basePrice": 999,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "WED-006",
+      "basePrice": 1399,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "WED-007",
+      "basePrice": 1299,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "WED-008",
+      "basePrice": 699,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "WED-009",
+      "basePrice": 1399,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "WORK-002",
+      "basePrice": 1099,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "WORK-003",
+      "basePrice": 799,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "WORK-004",
+      "basePrice": 999,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "WORK-006",
+      "basePrice": 1199,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    },
+    {
+      "sku": "WORK-007",
+      "basePrice": 1299,
+      "effectivePrice": 599,
+      "isPromoApplied": true
+    }
+  ],
+  "candidateFixtureEffectivePricesMatchLivePublication": true
+}

@@ -1,0 +1,7 @@
+{
+  "target": "staging",
+  "artifactHash": "f1067c3193df85c85ab2777a8efb39750915ae89052525b292808deaf49a2af4",
+  "files": 611,
+  "publicPages": 36,
+  "output": "out\\staging"
+}

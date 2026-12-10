@@ -1,0 +1,12 @@
+{
+  "requestsMocked": 0,
+  "localSelfSignedTLS": true,
+  "actualCandidate": true,
+  "providerSends": false,
+  "errors": [],
+  "guestCart": true,
+  "checkoutStatus": 201,
+  "orderStatus": "PENDING",
+  "paymentStatus": "PENDING",
+  "bookingDialog": true
+}

@@ -1,0 +1,33 @@
+{
+  "productionActivated": false,
+  "syntheticPolicyChoices": "non_cancelled history, all_public products, one use/customer, two-hour window; fixture only",
+  "results": [
+    {
+      "proposal": "first-purchase-10",
+      "quantity": 3,
+      "itemsBeforeINR": 1797,
+      "itemsAfterINR": 1617.3,
+      "shipping": "confirmation_required",
+      "fixturePolicyOnly": true,
+      "fixtureTerms": "TEST ONLY. 10% off eligible items for first_order customers. Verified account required; all current public products eligible; no coupon. Valid 2026-12-10T12:50:00.296Z to 2026-12-10T14:50:00.296Z. Qualifying history: non-cancelled orders. One use per customer; 100 total uses. No stacking. Calculated on current item prices; delivery excluded and confirmed separately."
+    },
+    {
+      "proposal": "returning-15",
+      "quantity": 3,
+      "itemsBeforeINR": 1797,
+      "itemsAfterINR": 1527.45,
+      "shipping": "confirmation_required",
+      "fixturePolicyOnly": true,
+      "fixtureTerms": "TEST ONLY. 15% off eligible items for returning customers. Verified account required; all current public products eligible; no coupon. Valid 2026-12-10T12:50:00.350Z to 2026-12-10T14:50:00.350Z. Qualifying history: non-cancelled orders. One use per customer; 100 total uses. No stacking. Calculated on current item prices; delivery excluded and confirmed separately."
+    },
+    {
+      "proposal": "buy-two-get-one",
+      "quantity": 3,
+      "itemsBeforeINR": 1797,
+      "itemsAfterINR": 1198,
+      "shipping": "confirmation_required",
+      "fixturePolicyOnly": true,
+      "fixtureTerms": "TEST ONLY. Buy 2 eligible sets and receive the lowest-priced eligible set complimentary; one award across eligible products. Verified account required; all current public products eligible; no coupon. Valid 2026-12-10T12:50:00.366Z to 2026-12-10T14:50:00.366Z. Qualifying history: non-cancelled orders. One use per customer; 100 total uses. No stacking. Calculated on current item prices; delivery excluded and confirmed separately."
+    }
+  ]
+}

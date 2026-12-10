@@ -65,9 +65,12 @@ class CustomerSessions {
       if(!emailVerified&&!phoneVerified)throw fault('VERIFIED_CUSTOMER_CONTACT_REQUIRED',403);
       customer=candidate;expiresAt=new Date(Math.min(expiresAt.getTime(),decoded.exp*1000));
     }else if(old){
-      const existing=await this.validate(cookie);
-      if(Object.keys(requested).length)return this.consent(cookie,requested);
-      return {publicSession:existing.publicSession,setCookie:null,csrfToken:this.csrfToken(cookie)};
+      let existing;
+      try{existing=await this.validate(cookie);}catch(e){if(e.code!=='CUSTOMER_SESSION_EXPIRED_OR_REVOKED')throw e;}
+      if(existing){
+        if(Object.keys(requested).length)return this.consent(cookie,requested);
+        return {publicSession:existing.publicSession,setCookie:null,csrfToken:this.csrfToken(cookie)};
+      }
     }
     const raw=crypto.randomBytes(32).toString('base64url'),id=crypto.randomUUID();
     return this.tx(async db=>{

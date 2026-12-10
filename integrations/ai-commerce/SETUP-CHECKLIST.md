@@ -1,5 +1,20 @@
 # Consolidated external setup and approval checklist
 
+## Phase 5 — current website acceptance gate
+
+**Recommendation: GO for the staging-only acceptance change set below; NO-GO for production.** The candidate is prepared locally, not hosted. Detailed artifacts/evidence: [RC1](phase5/RELEASE-CANDIDATE.md). Exact commands/recovery: [migration and rollback](phase5/MIGRATION-ROLLBACK.md). The older Meta/GPT/marketing sections below remain deferred future requirements, not requests for Phase 5 credentials.
+
+One consolidated approval is requested for:
+
+- [ ] Reuse **existing** Pages `nailsbydivya-staging` and Render `srv-dbq9l567bikc73dclqdg` (`nailsbydivya-staging-api`), deploy only the reviewed candidate commit/artifact, disable staging auto-deploy and preserve unrelated settings. No production project/service/DNS change.
+- [ ] In existing Neon staging project `bitter-dream-68885275`, check remaining Free capacity, resume free compute if necessary, and create **empty** `nbd_divv2_acceptance` plus isolated recovery database and scoped credentials. Do not clone production/historical customers. Stop if this requires paid capacity or an upgrade. Existing archived branches/backups remain untouched.
+- [ ] Bootstrap Git-owned business DDL and catalogue/service fixtures only; verify a real dump/restore; apply the reviewed additive 010 migration/ledger and 011 grants to that empty acceptance database. Use private settings for migration/runtime/edge/encryption secrets; never chat or source control. Snapshot staging configuration for rollback first.
+- [ ] Configure staging HTTPS proxy/cookies/origins and the existing Firebase verifier. Confirm the browser public Firebase project matches the backend verifier; add only the staging hostname to Firebase Authorized Domains if needed and explicitly included in this approval. Preserve existing production users and Resend authentication sender/mail infrastructure.
+- [ ] Run real sign-in with two owner-controlled disposable Firebase customers through the existing email/account flow, plus the genuine business owner's administrator identity using existing verified provisioning/permissions. No fake persistent administrator. Verify logout/switch, guest/private ownership, expiry/revocation, CSRF/rate limits, restricted staff and administrator role revocation.
+- [ ] Perform hosted TLS, noindex, direct-backend denial, cold-start, cart/checkout/booking and operator-review acceptance. Keep `WHATSAPP_SENDS_ENABLED=false`, GPT/Meta/email marketing/campaigns and new promotions disabled. Only normal authentication emails to the controlled test mailboxes are in scope. Never press WhatsApp/payment/send links in the synthetic checkout.
+
+Production still requires a separate exact-candidate approval, private backup/restore evidence, capacity review, real authentication acceptance and rollout/rollback sign-off. The proposed 10%/15%/lowest-eligible complimentary rules remain incomplete inactive review proposals; approve remaining dates/limits/history/product/coupon/grouping rules separately. Shipping remains the current zero accounting placeholder with delivery confirmed separately, not a free-delivery policy.
+
 Deferred by the owner. No action is required now to continue using local previews or simulated-provider tests. Do not use this checklist as authorization to publish, buy credits, add billing, deploy production, migrate a phone or send a campaign.
 
 ## Meta subscriptions and real conversation acceptance

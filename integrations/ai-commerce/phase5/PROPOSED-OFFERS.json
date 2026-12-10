@@ -1,0 +1,11 @@
+{
+  "status": "inactive_review_only",
+  "activationAuthorized": false,
+  "proposals": [
+    {"id": "first-purchase-10", "kind": "percentage", "basisPoints": 1000, "customerEligibility": "first_order", "stacking": "exclusive", "shippingTreatment": "exclude", "customerTerms": "10% off eligible items on a verified first purchase. Cannot be combined with another promotion. Delivery is excluded. Eligibility, validity and redemption limits require final approval."},
+    {"id": "returning-15", "kind": "percentage", "basisPoints": 1500, "customerEligibility": "returning", "stacking": "exclusive", "shippingTreatment": "exclude", "customerTerms": "15% off eligible items for qualifying returning customers. Cannot be combined with another promotion. Delivery is excluded. Eligibility, validity and redemption limits require final approval."},
+    {"id": "buy-two-get-one", "kind": "buy_two_get_one", "freeSelection": "cheapest_eligible_units", "stacking": "exclusive", "shippingTreatment": "exclude", "customerTerms": "Buy 2 eligible sets and receive the lowest-priced eligible set complimentary. Cannot be combined with another promotion. Delivery is excluded. Qualifying products, grouping, repeat awards, validity and redemption limits require final approval."}
+  ],
+  "pendingOwnerDecisions": ["Start and end dates/time zone", "Global and per-customer redemption limits", "Qualifying historical order/payment statuses and guest treatment", "Product/category eligibility and exclusions", "Coupon requirement and exact codes", "Existing automatic-price treatment", "Complimentary grouping and repeat awards", "Cancellation/refund redemption restoration", "Rounding approval"],
+  "publicationRule": "These incomplete proposals are not executable rules and are not inserted or activated by migration. Final customer terms must contain the approved dates, limits and eligibility, rather than this review disclaimer."
+}

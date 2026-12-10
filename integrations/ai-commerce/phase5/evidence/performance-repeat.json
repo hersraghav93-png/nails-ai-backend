@@ -1,0 +1,186 @@
+{
+  "localSelfSignedTLS": true,
+  "externalSdkBlockedInBoth": true,
+  "samplesPerVariant": 5,
+  "interleaved": true,
+  "summary": [
+    {
+      "width": 768,
+      "baselineMedianFcp": 504,
+      "candidateMedianFcp": 596,
+      "extraTransferredBytes": 2142,
+      "baselineMedianCls": 0.000405568359375,
+      "candidateMedianCls": 0.000405568359375
+    },
+    {
+      "width": 1024,
+      "baselineMedianFcp": 348,
+      "candidateMedianFcp": 380,
+      "extraTransferredBytes": 2142,
+      "baselineMedianCls": 0.0005669175982475281,
+      "candidateMedianCls": 0.0005669175982475281
+    }
+  ],
+  "samples": [
+    {
+      "width": 768,
+      "iteration": 0,
+      "candidate": false,
+      "fcp": 1016,
+      "cls": 0.000405568359375,
+      "bytes": 997373
+    },
+    {
+      "width": 768,
+      "iteration": 0,
+      "candidate": true,
+      "fcp": 636,
+      "cls": 0.000405568359375,
+      "bytes": 999515
+    },
+    {
+      "width": 768,
+      "iteration": 1,
+      "candidate": true,
+      "fcp": 472,
+      "cls": 0.000405568359375,
+      "bytes": 999515
+    },
+    {
+      "width": 768,
+      "iteration": 1,
+      "candidate": false,
+      "fcp": 488,
+      "cls": 0.000405568359375,
+      "bytes": 997373
+    },
+    {
+      "width": 768,
+      "iteration": 2,
+      "candidate": false,
+      "fcp": 756,
+      "cls": 0.000405568359375,
+      "bytes": 997373
+    },
+    {
+      "width": 768,
+      "iteration": 2,
+      "candidate": true,
+      "fcp": 596,
+      "cls": 0.000405568359375,
+      "bytes": 999515
+    },
+    {
+      "width": 768,
+      "iteration": 3,
+      "candidate": true,
+      "fcp": 640,
+      "cls": 0.000405568359375,
+      "bytes": 999515
+    },
+    {
+      "width": 768,
+      "iteration": 3,
+      "candidate": false,
+      "fcp": 504,
+      "cls": 0.0015039205729166668,
+      "bytes": 997373
+    },
+    {
+      "width": 768,
+      "iteration": 4,
+      "candidate": false,
+      "fcp": 504,
+      "cls": 0.0015039205729166668,
+      "bytes": 997373
+    },
+    {
+      "width": 768,
+      "iteration": 4,
+      "candidate": true,
+      "fcp": 580,
+      "cls": 0.000405568359375,
+      "bytes": 999515
+    },
+    {
+      "width": 1024,
+      "iteration": 0,
+      "candidate": false,
+      "fcp": 772,
+      "cls": 0.00020321130752563478,
+      "bytes": 1042469
+    },
+    {
+      "width": 1024,
+      "iteration": 0,
+      "candidate": true,
+      "fcp": 456,
+      "cls": 0.0005669175982475281,
+      "bytes": 1044611
+    },
+    {
+      "width": 1024,
+      "iteration": 1,
+      "candidate": true,
+      "fcp": 380,
+      "cls": 0.0005669175982475281,
+      "bytes": 1044611
+    },
+    {
+      "width": 1024,
+      "iteration": 1,
+      "candidate": false,
+      "fcp": 336,
+      "cls": 0.0005669175982475281,
+      "bytes": 1042469
+    },
+    {
+      "width": 1024,
+      "iteration": 2,
+      "candidate": false,
+      "fcp": 348,
+      "cls": 0.0005669175982475281,
+      "bytes": 1042469
+    },
+    {
+      "width": 1024,
+      "iteration": 2,
+      "candidate": true,
+      "fcp": 356,
+      "cls": 0.00020321130752563478,
+      "bytes": 1044611
+    },
+    {
+      "width": 1024,
+      "iteration": 3,
+      "candidate": true,
+      "fcp": 448,
+      "cls": 0.0005669175982475281,
+      "bytes": 1044611
+    },
+    {
+      "width": 1024,
+      "iteration": 3,
+      "candidate": false,
+      "fcp": 320,
+      "cls": 0.0005669175982475281,
+      "bytes": 1042469
+    },
+    {
+      "width": 1024,
+      "iteration": 4,
+      "candidate": false,
+      "fcp": 372,
+      "cls": 0.0005669175982475281,
+      "bytes": 1042469
+    },
+    {
+      "width": 1024,
+      "iteration": 4,
+      "candidate": true,
+      "fcp": 376,
+      "cls": 0.0005669175982475281,
+      "bytes": 1044611
+    }
+  ]
+}

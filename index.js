@@ -30,6 +30,9 @@ const app = express();
 
 // 1. Middleware
 app.use(getCorsMiddleware());
+app.use("/operator/api", adminRateLimiter);
+// Additive, disabled by default. Its strict 32KB parser precedes the legacy parser.
+app.use(["/commerce", "/operator/api"], require("./integrations/ai-commerce/phase5/mount.cjs").createReleaseMount());
 app.use(
   express.json({
     limit: "10mb",

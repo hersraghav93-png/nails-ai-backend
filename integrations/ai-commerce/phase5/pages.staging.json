@@ -1,0 +1,16 @@
+{
+  "existingProject": "nailsbydivya-staging",
+  "deploymentBranch": "feature/phase-4a-staging-integration",
+  "artifact": "out/staging",
+  "origin": "https://nailsbydivya-staging.pages.dev",
+  "deploymentRequiresApproval": true,
+  "vars": {
+    "NBD5_ENABLED": "false",
+    "NBD5_STOREFRONT_ORIGIN": "https://nailsbydivya-staging.pages.dev",
+    "NBD5_BACKEND_ORIGIN": "https://nailsbydivya-staging-api.onrender.com"
+  },
+  "secrets": ["NBD5_PROXY_KEY"],
+  "compatibilityDate": "2026-12-10",
+  "observability": {"enabled": true, "traces": {"enabled": true}},
+  "notes": "Apply only supported Pages deployment settings, with sanitized logging and plan capability check. This is a reviewed configuration manifest, not a Wrangler deploy command. No DNS or production project changes."
+}

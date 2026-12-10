@@ -1,0 +1,7 @@
+{
+  "target": "production",
+  "artifactHash": "1cdd0711350b1b77d46316da7cb252e6a1a24b9d71ec20d7455f4f1eee971a6f",
+  "files": 611,
+  "publicPages": 36,
+  "output": "out\\production"
+}

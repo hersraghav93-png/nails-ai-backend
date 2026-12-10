@@ -44,7 +44,7 @@ function validate(config) {
     }
   }
   const backend = new URL(config.backendOrigin);
-  if (!(backend.origin === "https://nails-ai-backend.onrender.com" && backend.pathname === "/" && !backend.search && !backend.hash && !backend.username && !backend.password)) {
+  if (!(["https://nails-ai-backend.onrender.com","https://nailsbydivya-staging-api.onrender.com"].includes(backend.origin) && backend.pathname === "/" && !backend.search && !backend.hash && !backend.username && !backend.password)) {
     config.backendOrigin = loopbackUrl(config.backendOrigin);
   } else config.backendOrigin = backend.origin;
   return config;

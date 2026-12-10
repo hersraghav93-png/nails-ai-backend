@@ -1,0 +1,491 @@
+{
+  "base": "https://nailsbydivya-staging.pages.dev:8880",
+  "requestsMocked": 0,
+  "apiRealLoopback": true,
+  "providerMessaging": false,
+  "inference": false,
+  "sourceStorefrontChanged": false,
+  "tlsSelfSigned": true,
+  "externalFirebaseAccepted": false,
+  "baseline": "Stable release pages with same loopback transport; external SDK blocked in both copies",
+  "runs": [
+    {
+      "width": 320,
+      "widgetEnabled": false,
+      "initial": {
+        "navigationMs": 863.4000000003725,
+        "domContentLoadedMs": 768.9000000003725,
+        "loadMs": 863.4000000003725,
+        "fcpMs": 788,
+        "lcpMs": 836,
+        "cls": 0,
+        "resources": 33,
+        "transferBytes": 750875,
+        "decodedBytes": 742175,
+        "widgetRequests": 0,
+        "width": 320,
+        "documentWidth": 320
+      },
+      "consoleErrors": [],
+      "remoteRequests": [
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"
+      ]
+    },
+    {
+      "width": 320,
+      "widgetEnabled": true,
+      "initial": {
+        "navigationMs": 592.5,
+        "domContentLoadedMs": 523.5999999996275,
+        "loadMs": 592.5,
+        "fcpMs": 516,
+        "lcpMs": 516,
+        "cls": 0,
+        "resources": 34,
+        "transferBytes": 753017,
+        "decodedBytes": 744017,
+        "widgetRequests": 0,
+        "width": 320,
+        "documentWidth": 320
+      },
+      "lazyOpenMs": 103,
+      "replyMs": 218,
+      "productCard": {
+        "sku": "WORK-002",
+        "href": "/products/classic-micro-french/",
+        "text": "Classic Micro French₹599.00 per setView set & sizes →",
+        "image": "/assets/products/work/WORK-002/herowork2.jpg",
+        "imageLoaded": true
+      },
+      "performanceMeasures": [
+        {
+          "name": "nbd-divv-open",
+          "ms": 34
+        },
+        {
+          "name": "nbd-divv-reply",
+          "ms": 146.59999999962747
+        }
+      ],
+      "directProductNavigation": true,
+      "consoleErrors": [],
+      "remoteRequests": [
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"
+      ]
+    },
+    {
+      "width": 360,
+      "widgetEnabled": false,
+      "initial": {
+        "navigationMs": 607.8000000007451,
+        "domContentLoadedMs": 513.5,
+        "loadMs": 607.8000000007451,
+        "fcpMs": 556,
+        "lcpMs": 556,
+        "cls": 0,
+        "resources": 33,
+        "transferBytes": 997373,
+        "decodedBytes": 988673,
+        "widgetRequests": 0,
+        "width": 360,
+        "documentWidth": 360
+      },
+      "consoleErrors": [],
+      "remoteRequests": [
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"
+      ]
+    },
+    {
+      "width": 360,
+      "widgetEnabled": true,
+      "initial": {
+        "navigationMs": 578,
+        "domContentLoadedMs": 480.09999999962747,
+        "loadMs": 578,
+        "fcpMs": 488,
+        "lcpMs": 488,
+        "cls": 0,
+        "resources": 34,
+        "transferBytes": 999515,
+        "decodedBytes": 990515,
+        "widgetRequests": 0,
+        "width": 360,
+        "documentWidth": 360
+      },
+      "lazyOpenMs": 85,
+      "replyMs": 220,
+      "productCard": {
+        "sku": "WORK-002",
+        "href": "/products/classic-micro-french/",
+        "text": "Classic Micro French₹599.00 per setView set & sizes →",
+        "image": "/assets/products/work/WORK-002/herowork2.jpg",
+        "imageLoaded": true
+      },
+      "performanceMeasures": [
+        {
+          "name": "nbd-divv-open",
+          "ms": 33.30000000074506
+        },
+        {
+          "name": "nbd-divv-reply",
+          "ms": 95.79999999888241
+        }
+      ],
+      "directProductNavigation": true,
+      "consoleErrors": [],
+      "remoteRequests": [
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"
+      ]
+    },
+    {
+      "width": 390,
+      "widgetEnabled": false,
+      "initial": {
+        "navigationMs": 552.4000000003725,
+        "domContentLoadedMs": 485.40000000037253,
+        "loadMs": 552.4000000003725,
+        "fcpMs": 476,
+        "lcpMs": 476,
+        "cls": 0,
+        "resources": 33,
+        "transferBytes": 997373,
+        "decodedBytes": 988673,
+        "widgetRequests": 0,
+        "width": 390,
+        "documentWidth": 390
+      },
+      "consoleErrors": [],
+      "remoteRequests": [
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"
+      ]
+    },
+    {
+      "width": 390,
+      "widgetEnabled": true,
+      "initial": {
+        "navigationMs": 584.2000000011176,
+        "domContentLoadedMs": 484.40000000037253,
+        "loadMs": 584.2000000011176,
+        "fcpMs": 492,
+        "lcpMs": 492,
+        "cls": 0,
+        "resources": 34,
+        "transferBytes": 999515,
+        "decodedBytes": 990515,
+        "widgetRequests": 0,
+        "width": 390,
+        "documentWidth": 390
+      },
+      "lazyOpenMs": 79,
+      "replyMs": 162,
+      "productCard": {
+        "sku": "WORK-002",
+        "href": "/products/classic-micro-french/",
+        "text": "Classic Micro French₹599.00 per setView set & sizes →",
+        "image": "/assets/products/work/WORK-002/herowork2.jpg",
+        "imageLoaded": true
+      },
+      "performanceMeasures": [
+        {
+          "name": "nbd-divv-open",
+          "ms": 32.19999999925494
+        },
+        {
+          "name": "nbd-divv-reply",
+          "ms": 68.60000000149012
+        }
+      ],
+      "directProductNavigation": true,
+      "consoleErrors": [],
+      "remoteRequests": [
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"
+      ]
+    },
+    {
+      "width": 430,
+      "widgetEnabled": false,
+      "initial": {
+        "navigationMs": 680.7000000011176,
+        "domContentLoadedMs": 535.9000000003725,
+        "loadMs": 680.7000000011176,
+        "fcpMs": 540,
+        "lcpMs": 540,
+        "cls": 0,
+        "resources": 33,
+        "transferBytes": 997373,
+        "decodedBytes": 988673,
+        "widgetRequests": 0,
+        "width": 430,
+        "documentWidth": 430
+      },
+      "consoleErrors": [],
+      "remoteRequests": [
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"
+      ]
+    },
+    {
+      "width": 430,
+      "widgetEnabled": true,
+      "initial": {
+        "navigationMs": 625.0999999996275,
+        "domContentLoadedMs": 556.7999999988824,
+        "loadMs": 625.0999999996275,
+        "fcpMs": 544,
+        "lcpMs": 544,
+        "cls": 0,
+        "resources": 34,
+        "transferBytes": 999515,
+        "decodedBytes": 990515,
+        "widgetRequests": 0,
+        "width": 430,
+        "documentWidth": 430
+      },
+      "lazyOpenMs": 74,
+      "replyMs": 150,
+      "productCard": {
+        "sku": "WORK-002",
+        "href": "/products/classic-micro-french/",
+        "text": "Classic Micro French₹599.00 per setView set & sizes →",
+        "image": "/assets/products/work/WORK-002/herowork2.jpg",
+        "imageLoaded": true
+      },
+      "performanceMeasures": [
+        {
+          "name": "nbd-divv-open",
+          "ms": 29.800000000745058
+        },
+        {
+          "name": "nbd-divv-reply",
+          "ms": 85.59999999962747
+        }
+      ],
+      "directProductNavigation": true,
+      "consoleErrors": [],
+      "remoteRequests": [
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"
+      ]
+    },
+    {
+      "width": 768,
+      "widgetEnabled": false,
+      "initial": {
+        "navigationMs": 626,
+        "domContentLoadedMs": 533,
+        "loadMs": 626,
+        "fcpMs": 552,
+        "lcpMs": 552,
+        "cls": 0.0002919375,
+        "resources": 33,
+        "transferBytes": 997373,
+        "decodedBytes": 988673,
+        "widgetRequests": 0,
+        "width": 768,
+        "documentWidth": 768
+      },
+      "consoleErrors": [],
+      "remoteRequests": [
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"
+      ]
+    },
+    {
+      "width": 768,
+      "widgetEnabled": true,
+      "initial": {
+        "navigationMs": 871.6000000014901,
+        "domContentLoadedMs": 760.2000000011176,
+        "loadMs": 871.6000000014901,
+        "fcpMs": 772,
+        "lcpMs": 772,
+        "cls": 0.0002919375,
+        "resources": 34,
+        "transferBytes": 999515,
+        "decodedBytes": 990515,
+        "widgetRequests": 0,
+        "width": 768,
+        "documentWidth": 768
+      },
+      "lazyOpenMs": 152,
+      "replyMs": 228,
+      "productCard": {
+        "sku": "WORK-002",
+        "href": "/products/classic-micro-french/",
+        "text": "Classic Micro French₹599.00 per setView set & sizes →",
+        "image": "/assets/products/work/WORK-002/herowork2.jpg",
+        "imageLoaded": true
+      },
+      "performanceMeasures": [
+        {
+          "name": "nbd-divv-open",
+          "ms": 65
+        },
+        {
+          "name": "nbd-divv-reply",
+          "ms": 129.09999999962747
+        }
+      ],
+      "directProductNavigation": true,
+      "consoleErrors": [],
+      "remoteRequests": [
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"
+      ]
+    },
+    {
+      "width": 1024,
+      "widgetEnabled": false,
+      "initial": {
+        "navigationMs": 632.6999999992549,
+        "domContentLoadedMs": 517.7999999988824,
+        "loadMs": 632.6999999992549,
+        "fcpMs": 536,
+        "lcpMs": 536,
+        "cls": 0.00011998558044433594,
+        "resources": 34,
+        "transferBytes": 1042469,
+        "decodedBytes": 1033469,
+        "widgetRequests": 0,
+        "width": 1024,
+        "documentWidth": 1024
+      },
+      "consoleErrors": [],
+      "remoteRequests": [
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"
+      ]
+    },
+    {
+      "width": 1024,
+      "widgetEnabled": true,
+      "initial": {
+        "navigationMs": 735.1000000014901,
+        "domContentLoadedMs": 651.5,
+        "loadMs": 735.1000000014901,
+        "fcpMs": 656,
+        "lcpMs": 656,
+        "cls": 0.00011998558044433594,
+        "resources": 35,
+        "transferBytes": 1044611,
+        "decodedBytes": 1035311,
+        "widgetRequests": 0,
+        "width": 1024,
+        "documentWidth": 1024
+      },
+      "lazyOpenMs": 86,
+      "replyMs": 148,
+      "productCard": {
+        "sku": "WORK-002",
+        "href": "/products/classic-micro-french/",
+        "text": "Classic Micro French₹599.00 per setView set & sizes →",
+        "image": "/assets/products/work/WORK-002/herowork2.jpg",
+        "imageLoaded": true
+      },
+      "performanceMeasures": [
+        {
+          "name": "nbd-divv-open",
+          "ms": 29
+        },
+        {
+          "name": "nbd-divv-reply",
+          "ms": 70.60000000149012
+        }
+      ],
+      "directProductNavigation": true,
+      "consoleErrors": [],
+      "remoteRequests": [
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"
+      ]
+    },
+    {
+      "width": 1440,
+      "widgetEnabled": false,
+      "initial": {
+        "navigationMs": 755.2000000011176,
+        "domContentLoadedMs": 587.3000000007451,
+        "loadMs": 755.2000000011176,
+        "fcpMs": 612,
+        "lcpMs": 612,
+        "cls": 0.0002015576774691358,
+        "resources": 34,
+        "transferBytes": 1042469,
+        "decodedBytes": 1033469,
+        "widgetRequests": 0,
+        "width": 1440,
+        "documentWidth": 1440
+      },
+      "consoleErrors": [],
+      "remoteRequests": [
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"
+      ]
+    },
+    {
+      "width": 1440,
+      "widgetEnabled": true,
+      "initial": {
+        "navigationMs": 613.7000000011176,
+        "domContentLoadedMs": 517,
+        "loadMs": 613.7000000011176,
+        "fcpMs": 520,
+        "lcpMs": 520,
+        "cls": 0.0002015576774691358,
+        "resources": 35,
+        "transferBytes": 1044611,
+        "decodedBytes": 1035311,
+        "widgetRequests": 0,
+        "width": 1440,
+        "documentWidth": 1440
+      },
+      "lazyOpenMs": 88,
+      "replyMs": 168,
+      "productCard": {
+        "sku": "WORK-002",
+        "href": "/products/classic-micro-french/",
+        "text": "Classic Micro French₹599.00 per setView set & sizes →",
+        "image": "/assets/products/work/WORK-002/herowork2.jpg",
+        "imageLoaded": true
+      },
+      "performanceMeasures": [
+        {
+          "name": "nbd-divv-open",
+          "ms": 33.09999999962747
+        },
+        {
+          "name": "nbd-divv-reply",
+          "ms": 97.20000000111759
+        }
+      ],
+      "directProductNavigation": true,
+      "consoleErrors": [],
+      "remoteRequests": [
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"
+      ]
+    }
+  ]
+}

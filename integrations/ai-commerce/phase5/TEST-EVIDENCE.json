@@ -1,0 +1,26 @@
+{
+  "phase": "5",
+  "reviewedBase": "f6c6804",
+  "branch": "feature/nbd-ai-commerce-phase1",
+  "recommendation": "GO for separately approved nonproduction deployment and genuine-auth acceptance; NO-GO production",
+  "artifacts": ["ARTIFACT-staging.json", "ARTIFACT-production.json", "ARTIFACT-backend.json", "MIGRATION-MANIFEST.json"],
+  "tests": {
+    "conversationAndGatewayUnitCases": {"passed": 17, "exitCode": 0},
+    "packagedReleaseSqlHttpGroups": {"passed": 8, "exitCode": 0},
+    "inactiveProposalCalculations": {"cases": 3, "exitCode": 0, "detail": "OFFER-FIXTURE-EVIDENCE.json"},
+    "operatorRbacGroups": {"passed": 9, "exitCode": 0},
+    "customerIdentityGroups": {"passed": 11, "exitCode": 0},
+    "checkoutPricingAndOwnership": {"exitCode": 0},
+    "bookings": {"passed": 24, "exitCode": 0},
+    "communications": {"passed": 20, "exitCode": 0},
+    "providerSendKill": {"result": "FAILED / PROVIDER_SENDS_DISABLED", "networkCalled": false}
+  },
+  "backup": {"actualPgDumpAndRestore": true, "environment": "disposable_local_postgresql", "productionBackupVerified": false, "restoredProductCountsVerified": true, "restoredCustomerCount": 0},
+  "security": {"scopedRoleReadBusinessFacts": true, "scopedRoleProductUserOrderWritesDenied": true, "migrationChecksumDriftRejected": true, "proxyAndOriginGuards": true, "secureCookie": true, "csrf": true, "genuineOwningVerifierUsingTestHook": true, "roleRevocationDenied": true, "staleGuestCookieRecovery": true, "fixtureIssuerInBackendArtifact": false},
+  "browser": {"widths": [320, 360, 390, 430, 768, 1024, 1440], "requestsMocked": 0, "actualCandidateAndLocalBackend": true, "tls": "self-signed loopback only", "publicHttpsAccepted": false, "externalFirebaseAccepted": false, "detail": "evidence/browser-results.json", "customerFlows": "evidence/customer-flows.json", "performanceRepeat": "evidence/performance-repeat.json"},
+  "seo": {"publicCanonicalPages": 36, "jsonLdPreserved": true, "sitemapIdentical": true, "stagingNoindex": true, "operatorNoindex": true, "owningFrontendSourceModified": false},
+  "pricing": {"livePublicationReadOnly": true, "liveProducts": 20, "effectivePriceINR": 599, "candidateEffectivePricesMatchLive": true, "detail": "PUBLIC-PRICE-EVIDENCE.json", "shippingFeeChanged": false, "newOffersActivated": false},
+  "resourceChanges": {"cloudCreated": [], "cloudDeployed": false, "productionModified": false, "supervisedMetaConnectorStopped": true, "metaResourcesAndConfigRetained": true, "localDisposableClustersOnly": true},
+  "deferred": ["Hosted TLS/proxy/cold-start acceptance", "Real Firebase email-login and administrator acceptance", "Production deployment approval and private backup receipt", "Meta real conversation acceptance", "GPT authorization and inference", "Marketing and campaigns", "Final business offer policies"],
+  "ownerChecklist": "../SETUP-CHECKLIST.md"
+}

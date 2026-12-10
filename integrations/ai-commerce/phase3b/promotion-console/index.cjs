@@ -25,12 +25,12 @@ function view(row) {
 
 class PromotionConsole {
   #proofs=new WeakMap();
-  constructor({pool,identityKey,engine,clock=()=>Date.now(),proofTtlMs=300000}) {
+  constructor({pool,identityKey,engine,clock=()=>Date.now(),proofTtlMs=300000,allowRemoteInactiveProposals=false}) {
     if(!pool || typeof pool.connect!=="function" || typeof identityKey!=="string" || identityKey.length<32 || !Number.isInteger(proofTtlMs) || proofTtlMs<1000 || proofTtlMs>300000) throw fail("INVALID_PROMOTION_CONSOLE_CONFIGURATION");
     this.pool=pool;this.key=identityKey;this.engine=engine||new PromotionEngine(pool,{identityKey});this.clock=clock;this.ttl=proofTtlMs;
     const options=pool.options||{};let host=options.host,database=options.database;
     if(options.connectionString){try{const u=new URL(options.connectionString);host=u.hostname;database=decodeURIComponent(u.pathname.slice(1));}catch{throw fail("PROMOTION_CONSOLE_LOCAL_TEST_DATABASE_REQUIRED",403);}}
-    if(!["127.0.0.1","localhost","[::1]","::1"].includes(host)||!/^(checkout_\d+|nbd_ai_test[\w-]*)$/.test(database||""))throw fail("PROMOTION_CONSOLE_LOCAL_TEST_DATABASE_REQUIRED",403);
+    if(!allowRemoteInactiveProposals&&(!["127.0.0.1","localhost","[::1]","::1"].includes(host)||!/^(checkout_\d+|nbd_ai_test[\w-]*)$/.test(database||"")))throw fail("PROMOTION_CONSOLE_LOCAL_TEST_DATABASE_REQUIRED",403);
   }
   // This method is a server composition hook, never an HTTP endpoint or body mapper.
   issueProof({userId,sessionId}) {

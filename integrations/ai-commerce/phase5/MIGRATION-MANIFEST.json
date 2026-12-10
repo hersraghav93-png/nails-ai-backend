@@ -1,0 +1,6 @@
+{
+  "id": "010_nbd_divv2_release",
+  "sha256": "e6d70d2f537022295b705d10e27d8c720c29d70d7448931e0dd4b821badadfcf",
+  "automatic": false,
+  "grants": "migrations/011_scoped_runtime.sql"
+}

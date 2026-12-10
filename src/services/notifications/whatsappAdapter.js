@@ -81,6 +81,10 @@ async function sendWhatsAppNotification({
   templateName = "default",
   templateVariables = {},
 }) {
+  if (process.env.WHATSAPP_SENDS_ENABLED === "false") {
+    return { success: false, deliveryStatus: "FAILED", providerMessageId: null,
+      errorCode: "PROVIDER_SENDS_DISABLED", errorMessage: "Provider messaging is disabled by release policy." };
+  }
   const waConfig = (CONFIG.notifications && CONFIG.notifications.whatsapp) || {};
   const isConfigured = Boolean(waConfig.apiToken && waConfig.phoneNumberId);
   const cleanPhone = toWaDigits(recipientPhone);
