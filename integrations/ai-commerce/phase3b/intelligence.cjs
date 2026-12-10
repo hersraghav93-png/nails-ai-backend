@@ -20,7 +20,10 @@ class PublicFacts {
     if(raw.currency!=='INR'||!Array.isArray(raw.products)||raw.products.length>500||!/^[a-f0-9]{64}$/.test(raw.revision)||!Number.isFinite(Date.parse(raw.verifiedAt))||Math.abs(Date.now()-Date.parse(raw.verifiedAt))>300000)throw fault('INVALID_BACKEND_FACTS',503);
     const seen=new Set(),products=raw.products.map(p=>{
      if(!p||!/^[A-Z]{2,10}-\d{2,8}$/.test(p.sku)||seen.has(p.sku)||!/^[a-z0-9-]{1,160}$/.test(p.slug)||typeof p.isAvailable!=='boolean'||typeof p.isPromoApplied!=='boolean')throw fault('INVALID_BACKEND_FACTS',503);
-     seen.add(p.sku);return {sku:p.sku,name:label(p.name),basePrice:money(p.basePrice),effectivePrice:money(p.effectivePrice),isAvailable:p.isAvailable,isPromoApplied:p.isPromoApplied,url:'https://nailsbydivya.store/products/'+p.slug+'/'};
+     const image=p.images?.[0]?.imageUrl;
+     // Only owner-published same-site catalogue assets may become customer cards.
+     const imageUrl=typeof image==='string'&&/^assets\/[a-zA-Z0-9_./-]+\.(?:webp|png|jpe?g)$/i.test(image)&&!image.includes('..')?'/'+image:null;
+     seen.add(p.sku);return {sku:p.sku,name:label(p.name),categoryName:typeof p.categoryName==='string'?label(p.categoryName):null,imageUrl,basePrice:money(p.basePrice),effectivePrice:money(p.effectivePrice),isAvailable:p.isAvailable,isPromoApplied:p.isPromoApplied,url:'https://nailsbydivya.store/products/'+p.slug+'/'};
     });value={kind,currency:'INR',revision:raw.revision,verifiedAt:raw.verifiedAt,products};
    }else{
     if(!Array.isArray(raw.services)||raw.services.length>100||raw.schedule?.timeZone!=='Asia/Kolkata')throw fault('INVALID_BACKEND_FACTS',503);

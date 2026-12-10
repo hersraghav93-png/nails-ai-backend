@@ -1,0 +1,13 @@
+{
+  "scope": "Phase 4 customer identity adapter",
+  "command": "node scripts/withDisposableCheckoutDb.js D:/PostgreSQL/18/bin testAiCommerceIdentity4",
+  "result": "passed",
+  "groupsPassed": 11,
+  "realEvidence": ["disposable local PostgreSQL sessions, hashes, role/account checks, rates and expiry", "existing Firebase verifier module delegates to its strict fixture hook"],
+  "simulatedEvidence": ["Firebase token verification via injected callback and test-only hook"],
+  "externalAuthentication": false,
+  "personalCredentialsRead": false,
+  "providerCalls": 0,
+  "productionChanges": 0,
+  "notes": "Service-layer evidence. Same-origin and CSRF enforcement require the owning HTTP API. Default live verification was not attempted."
+}

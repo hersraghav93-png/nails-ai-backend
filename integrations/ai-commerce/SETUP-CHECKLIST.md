@@ -21,9 +21,9 @@ Deferred by the owner. No action is required now to continue using local preview
 
 ## Website, account linking and administrative identity
 
-- Before any production Divv 2.0 embedding, connect existing verified customer authentication and server-owned identity exchange. Never trust a body-supplied customer/user ID, a claimed email/phone or the preview operator key. Preserve live Divv and SEO until separate deployment acceptance/approval.
+- Phase 4 now connects customer sessions to the owning Firebase verifier, including the existing email-login customer's resulting ID token, and tests ownership/switching/logout in disposable databases. Real Firebase provider acceptance and an approved HTTPS cookie/origin deployment are still required before production embedding. Never trust body-supplied IDs or use the preview operator key as customer/admin authentication. Preserve live Divv and SEO until deployment approval.
 - For cross-channel linking, implement the owning backend verifier for two explicit, fresh same-customer proofs. Keep conversations, histories and channel consent separate; linking is not blanket permission to message.
-- Attach offer-console administrative proof only after genuine server authentication and current `discounts:manage` authorization. The local persistent preview does not create a fake business administrator. The disposable console is available for testing meanwhile.
+- The Phase 4 operator workspace uses owning backend authentication and live database RBAC checks; the disposable demo issuer and temporary administrator are fixture-only. Before release, use the existing genuine business administrator and remove all fixture routes. Offer management still requires current `discounts:manage`; an operator key never grants it.
 - For Instagram/Messenger, supply dedicated test assets/secrets and obtain individual testing authorization before enabling their public callbacks. Their signed adapters are implemented but unmounted. No social provider send implementation is activated.
 
 ## Promotion and shipping decisions
@@ -36,8 +36,17 @@ Deferred by the owner. No action is required now to continue using local preview
 
 ## Lifecycle, marketing and email
 
-- Connect the scheduler's strict authoritative state adapter to verified subject ownership, current cart/order conversion, saved-product state, requested follow-up and takeover state. Browser events alone do not prove these facts.
+- Phase 4 implements the scheduler's authoritative adapter for verified subject ownership, actual cart/order conversion, owned saved products, requested follow-ups and takeover. Local acceptance covers these states; the pending production mount/migration must preserve the same ownership and consent checks. Browser events alone never prove commerce state.
 - Approve actual quiet times, delays, frequency limits, retention, copy and eligible channels before sending. Existing test review defaults are not a production campaign policy.
 - Connect consent-aware website events only after customer identity/origin and entity ownership verification. Do not treat support consent as promotional consent. Withdrawal, conversion and takeover must suppress queued work at review and delivery time.
 - Complete marketing sender/address/domain and unsubscribe/suppression/delivery-webhook acceptance on the existing Resend integration, without changing authentication email behavior. Public Resend routes remain disabled until separately authorized. No actual email or campaign has been sent by these tests.
 - Production rollout needs an approved zero-additional-recurring-cost hosting/availability decision, exact deployment/configuration and rollback. No paid worker, queue, database or new phone is proposed or provisioned here.
+
+## Phase 4 release gate (one consolidated checklist)
+
+- Review `phase4/PHASE4.md`, browser evidence, `phase4/OWNER-POLICIES.md`, `phase4/DEPLOYMENT.md` and `phase4/MIGRATIONS.md`. All new offers remain inactive. Approve exact commercial terms only when ready; the capabilities themselves do not activate discounts.
+- Approve a concrete nonproduction/production candidate separately, after backup, migration ledger, scoped database credentials, real Firebase verification and HTTPS cookie/origin acceptance. Never deploy the disposable Phase 4 server, synthetic identity issuer, temporary demo administrator or local HTTP cookie settings.
+- Confirm actual existing infrastructure allowances and acceptable cold-start behavior. The deterministic website backend can be desktop-independent; free-tier Render/Neon do not guarantee uninterrupted availability. Local Hermes stays optional, and paid inference remains off.
+- Approve retention, recovery and monitoring policy before scheduling cleanup or enabling marketing. No production tracking, promotional email or campaigns are enabled by local preview use.
+- Meta token provisioning, WABA subscription inspection and genuine WhatsApp inbound/approved-reply acceptance remain **deferred**. Existing challenge/dashboard POST evidence and strict test bindings remain preserved. No callback re-registration or credential request is needed during Phase 4.
+- Optional local cleanup: when Meta testing is not in progress, run the existing `phase3/session.ps1 -Action StopTunnel` to stop only the supervised connector, retaining DNS/tunnel configuration. This is a recommendation; Phase 4 does not delete or recreate those resources.

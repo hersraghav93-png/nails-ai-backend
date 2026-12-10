@@ -1,0 +1,86 @@
+{
+  "phase": "4",
+  "implementationDate": "2026-12-10",
+  "branch": "feature/nbd-ai-commerce-phase1",
+  "reviewedBase": "c70c5c3",
+  "command": "npm run test:ai-commerce:phase4",
+  "exitCode": 0,
+  "unitCasesPassed": 33,
+  "localSqlHttpAcceptanceGroups": {
+    "identity": 11,
+    "lifecycle": 10,
+    "commerce": 8,
+    "operator": 9,
+    "storefront": 11,
+    "compoundIntegratedHttp": 1
+  },
+  "integratedControlsAccepted": [
+    "Guest support consent and opaque HttpOnly cookie",
+    "Exact Host and Origin with CSRF-protected customer writes",
+    "Verified backend publication product images, prices, availability and links",
+    "Durable duplicate message prevention",
+    "Changed commercial facts reject operator review",
+    "Website draft provenance and staging approval without an outbox",
+    "Human takeover blocks draft approval",
+    "Existing owning Firebase verifier test hook, never browser-selected identity",
+    "Actual backend RBAC rejects ops keys and customers as administrators",
+    "Account switching revokes previous session without transferring consent/history",
+    "Logout, expiry, role-change and disabled-customer isolation",
+    "Authoritative saved products and requested follow-up ownership",
+    "Owned-cart event admission with server-derived SKUs",
+    "Foreign carts and client-supplied SKU claims rejected",
+    "STOP succeeds after chat quota and revokes lifecycle optional consents",
+    "All provider kill switches enabled and zero provider outbox records"
+  ],
+  "additionalRegressionSuitesPassed": [
+    "testCataloguePublication",
+    "testCatalogCheckoutPricing",
+    "testCheckoutOwnership",
+    "testCustomerEmailAuth",
+    "testAccountSwitchingAndSessionIsolation",
+    "testBookings (24 passed)"
+  ],
+  "browser": {
+    "command": "node integrations/ai-commerce/phase4/storefront/browser-acceptance.cjs",
+    "exitCode": 0,
+    "widths": [375, 1440],
+    "requestsMocked": 0,
+    "remoteRequests": 0,
+    "uncaughtErrors": 0,
+    "realLocalBackendAndDatabase": true,
+    "sourceStorefrontChanged": false,
+    "detail": "storefront/evidence/browser-results.json",
+    "extraInitialRequests": 1,
+    "extraInitialTransferredBytes": 2142,
+    "additionalMeasuredLayoutShift": 0,
+    "lazyWidgetBundleRequestsBeforeIntent": 0
+  },
+  "additionalActualBrowserWorkflows": {
+    "captureMethod": "Existing browser workflow against integrated localhost storefront; screenshots retained",
+    "inactiveCoupon": {"code": "TEST10", "httpStatus": 422, "discountApplied": false},
+    "guestCheckout": {"quoteStatus": 200, "checkoutStatus": 200, "disposableOrder": "NBD-ORD-1001", "status": "PENDING", "paymentStatus": "PENDING", "itemsTotalINR": 599, "paymentCollected": false},
+    "operator": {"actualAuthenticationAndRbac": true, "websitePrepareStatus": 200, "websiteApproveStatus": 200, "outboxCreated": false, "structuredOfferFormHasCommercialDefaults": false},
+    "screenshots": [
+      "storefront/evidence/storefront-cart-invalid-coupon.png",
+      "storefront/evidence/storefront-guest-checkout-success.png",
+      "storefront/evidence/operator-desktop-approved-review.png",
+      "storefront/evidence/operator-desktop-offer-form.png"
+    ],
+    "note": "These workflows ran in an earlier disposable preview instance, which was then safely stopped and removed. Screenshots are acceptance records, not current persistent business statistics."
+  },
+  "externalAcceptance": {
+    "genuineFirebaseProviderLogin": false,
+    "genuineWhatsAppInboundOrReply": false,
+    "metaChallengeAndDashboardEvidence": "Preserved from earlier phase; not repeated",
+    "gptInference": false,
+    "hermesCustomerInference": "Existing restricted simulator only; unchanged isolation",
+    "instagramMessengerPublicRoutes": false,
+    "resendMarketingDelivery": false
+  },
+  "productionChanged": false,
+  "cloudResourcesCreated": [],
+  "paidInfrastructureOrInferenceEnabled": false,
+  "newPromotionsActivated": false,
+  "existingBusinessPhoneChanged": false,
+  "remainingSetup": "../SETUP-CHECKLIST.md"
+}

@@ -1,0 +1,130 @@
+{
+  "base": "http://localhost:8870",
+  "requestsMocked": 0,
+  "apiRealLoopback": true,
+  "providerMessaging": false,
+  "inference": false,
+  "sourceStorefrontChanged": false,
+  "runs": [
+    {
+      "width": 375,
+      "widgetEnabled": false,
+      "initial": {
+        "navigationMs": 589.7999999999884,
+        "domContentLoadedMs": 561.6000000000058,
+        "loadMs": 589.7999999999884,
+        "fcpMs": 628,
+        "lcpMs": 628,
+        "cls": 0,
+        "resources": 30,
+        "transferBytes": 998815,
+        "decodedBytes": 989815,
+        "widgetRequests": 0,
+        "width": 375,
+        "documentWidth": 375
+      },
+      "consoleErrors": [],
+      "remoteRequests": []
+    },
+    {
+      "width": 375,
+      "widgetEnabled": true,
+      "initial": {
+        "navigationMs": 326.70000000001164,
+        "domContentLoadedMs": 273.5,
+        "loadMs": 326.70000000001164,
+        "fcpMs": 368,
+        "lcpMs": 368,
+        "cls": 0,
+        "resources": 31,
+        "transferBytes": 1000957,
+        "decodedBytes": 991657,
+        "widgetRequests": 0,
+        "width": 375,
+        "documentWidth": 375
+      },
+      "lazyOpenMs": 69,
+      "replyMs": 249,
+      "productCard": {
+        "sku": "WORK-002",
+        "href": "/products/classic-micro-french/",
+        "text": "Classic Micro French₹599.00 per setView set & sizes →",
+        "image": "/assets/products/work/WORK-002/herowork2.jpg",
+        "imageLoaded": true
+      },
+      "performanceMeasures": [
+        {
+          "name": "nbd-divv-open",
+          "ms": 22.699999999982538
+        },
+        {
+          "name": "nbd-divv-reply",
+          "ms": 195.80000000001746
+        }
+      ],
+      "directProductNavigation": true,
+      "consoleErrors": [],
+      "remoteRequests": []
+    },
+    {
+      "width": 1440,
+      "widgetEnabled": false,
+      "initial": {
+        "navigationMs": 329.5,
+        "domContentLoadedMs": 297.20000000001164,
+        "loadMs": 329.5,
+        "fcpMs": 320,
+        "lcpMs": 320,
+        "cls": 0.0002015576774691358,
+        "resources": 31,
+        "transferBytes": 1043911,
+        "decodedBytes": 1034611,
+        "widgetRequests": 0,
+        "width": 1440,
+        "documentWidth": 1440
+      },
+      "consoleErrors": [],
+      "remoteRequests": []
+    },
+    {
+      "width": 1440,
+      "widgetEnabled": true,
+      "initial": {
+        "navigationMs": 273.29999999998836,
+        "domContentLoadedMs": 251.5,
+        "loadMs": 273.29999999998836,
+        "fcpMs": 304,
+        "lcpMs": 304,
+        "cls": 0.0002015576774691358,
+        "resources": 32,
+        "transferBytes": 1046053,
+        "decodedBytes": 1036453,
+        "widgetRequests": 0,
+        "width": 1440,
+        "documentWidth": 1440
+      },
+      "lazyOpenMs": 82,
+      "replyMs": 100,
+      "productCard": {
+        "sku": "WORK-002",
+        "href": "/products/classic-micro-french/",
+        "text": "Classic Micro French₹599.00 per setView set & sizes →",
+        "image": "/assets/products/work/WORK-002/herowork2.jpg",
+        "imageLoaded": true
+      },
+      "performanceMeasures": [
+        {
+          "name": "nbd-divv-open",
+          "ms": 22.60000000000582
+        },
+        {
+          "name": "nbd-divv-reply",
+          "ms": 45.30000000001746
+        }
+      ],
+      "directProductNavigation": true,
+      "consoleErrors": [],
+      "remoteRequests": []
+    }
+  ]
+}

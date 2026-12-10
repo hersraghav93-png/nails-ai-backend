@@ -22,6 +22,8 @@ const suites = [
   "testAiCommerceLifecycle3b",
   "testAiCommercePromotionConsole3b",
   "testAiCommerceHub3b",
+  "testAiCommerceIdentity4", "testAiCommerceLifecycle4", "testAiCommerceCommerce4", "testAiCommerceOperator4",
+  "testAiCommerceStorefront4", "testAiCommerceIntegrated4", "serveAiCommercePhase4",
   "testDivvQuality",
   "testCataloguePublication",
   "testMigrationApproval", "testBackend", "testCatalogCheckoutPricing", "testCheckoutOwnership", "testCommerce", "testStorefrontCustomerJourneys",
@@ -100,7 +102,7 @@ async function run() {
   const serveFixture=requested.at(-1)==='--serve-fixture';if(serveFixture)requested.pop();
   if(serveFixture&&(requested.length!==1||requested[0]!=='testAiCommercePromotionConsole3b'))throw new Error('Fixture UI is limited to the disposable promotion console suite');
   if (requested.some(suite => !suites.includes(suite))) throw new Error("Unknown test suite");
-  const selected = requested.length ? requested : suites;
+  const selected = requested.length ? requested : suites.filter(suite => suite !== 'serveAiCommercePhase4');
   const env = {};
   for (const name of ["PATH", "SystemRoot", "WINDIR", "ComSpec", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL"]) {
     if (process.env[name]) env[name] = process.env[name];
@@ -111,7 +113,7 @@ async function run() {
     NBD_CHECKOUT_TEST_DATA: data, FRONTEND_BASE_URL: "http://localhost:8080",
   });
   const command = (exe, args) => {
-    const result = spawnSync(exe, args, { cwd: root, env, stdio: "inherit", windowsHide: true, timeout: 120000 });
+    const result = spawnSync(exe, args, { cwd: root, env, stdio: "inherit", windowsHide: true, timeout: selected.includes('serveAiCommercePhase4') ? 3600000 : 120000 });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(path.basename(exe) + " failed with status " + result.status);
   };
