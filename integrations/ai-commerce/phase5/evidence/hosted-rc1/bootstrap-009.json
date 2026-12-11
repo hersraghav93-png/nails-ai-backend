@@ -1,0 +1,42 @@
+[
+  {
+    "name": "migrations/001_initial_schema.sql",
+    "checksum": "d8acf3126bf51e1887b370adf5c8c0ceb983e797073f4cfeddfca05387d7fefe"
+  },
+  {
+    "name": "seeds/001_roles_and_categories.sql",
+    "checksum": "e77603c767a70dd96cac1c70c3ec852c50b0cb3cb9c913876863fda1f339c85d"
+  },
+  {
+    "name": "seeds/002_catalog_products.sql",
+    "checksum": "35b900c9dcfe5f7bcd6547048026871333fba5a03e43c3ed4beadc216f64d0ad"
+  },
+  {
+    "name": "migrations/002_add_firebase_uid.sql",
+    "checksum": "b42267a066784ef0aaaf5de5fcf01332a2126376695ee5fd42d0cb7ee0961e76"
+  },
+  {
+    "name": "migrations/003_reconcile_service_catalog_pricing.sql",
+    "checksum": "70f4c7105770511958b452c10b8a9450a57e294694eb82404e9f6b88bc5f4795"
+  },
+  {
+    "name": "migrations/004_add_payment_status_type_to_history.sql",
+    "checksum": "5f69d6e5bbef8c64ac6633369ea74b0bb394fc1f36205cbe5b100db990413969"
+  },
+  {
+    "name": "migrations/005_add_customer_reviews.sql",
+    "checksum": "6cbdf2094d0e9efb0e0d7e36b3fd85cb1a2624e81de87a8faa10f2a7cf44a9c0"
+  },
+  {
+    "name": "migrations/008_customer_email_auth_tokens.sql",
+    "checksum": "1196e82d56bee43990e229f4fd2453969618fa01ee35504c3e6309ea2ad2488a"
+  },
+  {
+    "name": "seeds/001_roles_and_categories.sql",
+    "checksum": "e77603c767a70dd96cac1c70c3ec852c50b0cb3cb9c913876863fda1f339c85d"
+  },
+  {
+    "name": "migrations/009_checkout_attempts.sql",
+    "checksum": "81981173abbdf24ef2fa7e0bd769dba7c47d5daefe592cc883b2adc00af39937"
+  }
+]

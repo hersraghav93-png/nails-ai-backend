@@ -1,0 +1,255 @@
+[
+  {
+    "width": 390,
+    "errors": 0,
+    "productionRequests": 0,
+    "status": 200,
+    "initial": {
+      "width": 390,
+      "lazy": true
+    },
+    "session": 200,
+    "cookie": [
+      {
+        "secure": true,
+        "httpOnly": true,
+        "sameSite": "Strict",
+        "host": "nailsbydivya-staging.pages.dev"
+      }
+    ],
+    "panel": true,
+    "turns": [
+      {
+        "ms": 473,
+        "status": 200,
+        "body": "Classic Micro French (WORK-002): ₹599.00 per set. Available to order. Delivery is confirmed separately before payment; this is an items price, not the final payable total.\nhttps://nailsbydivya.store/products/classic-micro-french/"
+      },
+      {
+        "ms": 368,
+        "status": 200,
+        "body": "Har natural nail ke sabse chaude hisse par flexible tape rakhkar dono edges mark karein. Tape ko ruler par flat rakhkar width millimetres (mm) mein note karein. Saare 10 nails measure karke left aur right hand ke widths thumb se pinky tak s"
+      },
+      {
+        "ms": 208,
+        "status": 200,
+        "body": "सही तरीके से लगाने, धीरे से उतारने और अच्छी देखभाल करने पर प्रेस-ऑन नेल्स दोबारा इस्तेमाल हो सकते हैं। लगाने के तुरंत बाद बहुत पानी से बचाएँ और उतारने के बाद सुरक्षित रखें। कितनी बार इस्तेमाल होंगे, इसकी निश्चित गारंटी नहीं है।"
+      },
+      {
+        "ms": 410,
+        "status": 200,
+        "body": "सेवा, पसंदीदा तारीख और अपना इलाका साझा करें। मैं टीम के लिए बुकिंग अनुरोध तैयार कर सकती हूँ; उपलब्धता और विवरण जाँचने के बाद ही अपॉइंटमेंट की पुष्टि होगी।"
+      }
+    ],
+    "product": {
+      "sku": "WORK-002",
+      "url": "/products/classic-micro-french/",
+      "price": "₹599.00 per set"
+    },
+    "focus": true
+  },
+  {
+    "width": 1440,
+    "errors": 0,
+    "productionRequests": 0,
+    "status": 200,
+    "initial": {
+      "width": 1440,
+      "lazy": true
+    },
+    "session": 200,
+    "cookie": [
+      {
+        "secure": true,
+        "httpOnly": true,
+        "sameSite": "Strict",
+        "host": "nailsbydivya-staging.pages.dev"
+      }
+    ],
+    "panel": true,
+    "turns": [
+      {
+        "ms": 403,
+        "status": 200,
+        "body": "Classic Micro French (WORK-002): ₹599.00 per set. Available to order. Delivery is confirmed separately before payment; this is an items price, not the final payable total.\nhttps://nailsbydivya.store/products/classic-micro-french/"
+      },
+      {
+        "ms": 189,
+        "status": 200,
+        "body": "Press-on nails can be reused with proper application, gentle removal and good care. Avoid excessive water immediately after application and store them safely after removal. Reuse depends on care; a fixed number of wears is not guaranteed."
+      }
+    ],
+    "product": {
+      "sku": "WORK-002",
+      "url": "/products/classic-micro-french/",
+      "price": "₹599.00 per set"
+    },
+    "retry": 200,
+    "handover": 200,
+    "focus": true
+  },
+  {
+    "width": 320,
+    "errors": 0,
+    "productionRequests": 0,
+    "status": 200,
+    "initial": {
+      "width": 320,
+      "lazy": true
+    },
+    "session": 200,
+    "cookie": [
+      {
+        "secure": true,
+        "httpOnly": true,
+        "sameSite": "Strict",
+        "host": "nailsbydivya-staging.pages.dev"
+      }
+    ],
+    "panel": true,
+    "turns": [
+      {
+        "ms": 228,
+        "status": 200,
+        "body": "Classic Micro French (WORK-002): ₹599.00 per set. Available to order. Delivery is confirmed separately before payment; this is an items price, not the final payable total.\nhttps://nailsbydivya.store/products/classic-micro-french/"
+      }
+    ],
+    "product": {
+      "sku": "WORK-002",
+      "url": "/products/classic-micro-french/",
+      "price": "₹599.00 per set"
+    },
+    "focus": true
+  },
+  {
+    "width": 360,
+    "errors": 0,
+    "productionRequests": 0,
+    "status": 200,
+    "initial": {
+      "width": 360,
+      "lazy": true
+    },
+    "session": 200,
+    "cookie": [
+      {
+        "secure": true,
+        "httpOnly": true,
+        "sameSite": "Strict",
+        "host": "nailsbydivya-staging.pages.dev"
+      }
+    ],
+    "panel": true,
+    "turns": [
+      {
+        "ms": 271,
+        "status": 200,
+        "body": "Classic Micro French (WORK-002): ₹599.00 per set. Available to order. Delivery is confirmed separately before payment; this is an items price, not the final payable total.\nhttps://nailsbydivya.store/products/classic-micro-french/"
+      }
+    ],
+    "product": {
+      "sku": "WORK-002",
+      "url": "/products/classic-micro-french/",
+      "price": "₹599.00 per set"
+    },
+    "focus": true
+  },
+  {
+    "width": 430,
+    "errors": 0,
+    "productionRequests": 0,
+    "status": 200,
+    "initial": {
+      "width": 430,
+      "lazy": true
+    },
+    "session": 200,
+    "cookie": [
+      {
+        "secure": true,
+        "httpOnly": true,
+        "sameSite": "Strict",
+        "host": "nailsbydivya-staging.pages.dev"
+      }
+    ],
+    "panel": true,
+    "turns": [
+      {
+        "ms": 225,
+        "status": 200,
+        "body": "Classic Micro French (WORK-002): ₹599.00 per set. Available to order. Delivery is confirmed separately before payment; this is an items price, not the final payable total.\nhttps://nailsbydivya.store/products/classic-micro-french/"
+      }
+    ],
+    "product": {
+      "sku": "WORK-002",
+      "url": "/products/classic-micro-french/",
+      "price": "₹599.00 per set"
+    },
+    "focus": true
+  },
+  {
+    "width": 768,
+    "errors": 0,
+    "productionRequests": 0,
+    "status": 200,
+    "initial": {
+      "width": 768,
+      "lazy": true
+    },
+    "session": 200,
+    "cookie": [
+      {
+        "secure": true,
+        "httpOnly": true,
+        "sameSite": "Strict",
+        "host": "nailsbydivya-staging.pages.dev"
+      }
+    ],
+    "panel": true,
+    "turns": [
+      {
+        "ms": 261,
+        "status": 200,
+        "body": "Classic Micro French (WORK-002): ₹599.00 per set. Available to order. Delivery is confirmed separately before payment; this is an items price, not the final payable total.\nhttps://nailsbydivya.store/products/classic-micro-french/"
+      }
+    ],
+    "product": {
+      "sku": "WORK-002",
+      "url": "/products/classic-micro-french/",
+      "price": "₹599.00 per set"
+    },
+    "focus": true
+  },
+  {
+    "width": 1024,
+    "errors": 0,
+    "productionRequests": 0,
+    "status": 200,
+    "initial": {
+      "width": 1024,
+      "lazy": true
+    },
+    "session": 200,
+    "cookie": [
+      {
+        "secure": true,
+        "httpOnly": true,
+        "sameSite": "Strict",
+        "host": "nailsbydivya-staging.pages.dev"
+      }
+    ],
+    "panel": true,
+    "turns": [
+      {
+        "ms": 449,
+        "status": 200,
+        "body": "Classic Micro French (WORK-002): ₹599.00 per set. Available to order. Delivery is confirmed separately before payment; this is an items price, not the final payable total.\nhttps://nailsbydivya.store/products/classic-micro-french/"
+      }
+    ],
+    "product": {
+      "sku": "WORK-002",
+      "url": "/products/classic-micro-french/",
+      "price": "₹599.00 per set"
+    },
+    "focus": true
+  }
+]

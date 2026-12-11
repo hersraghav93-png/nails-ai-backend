@@ -1,0 +1,47 @@
+{
+  "start": "2026-12-11T23:34:24.322Z",
+  "calls": [
+    {
+      "path": "/commerce/session",
+      "status": 503,
+      "ms": 12806
+    },
+    {
+      "path": "/commerce/session",
+      "status": 200,
+      "ms": 21637
+    },
+    {
+      "path": "/commerce/message",
+      "status": 200,
+      "ms": 21854
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "start": 711,
+      "elapsed": 12096,
+      "status": 503,
+      "retryVisible": true,
+      "guide": 1
+    },
+    {
+      "attempt": 2,
+      "start": 21252,
+      "elapsed": 385,
+      "status": 200
+    }
+  ],
+  "document": {
+    "status": 200,
+    "ms": 457
+  },
+  "widgetOpened": 711,
+  "reply": {
+    "status": 200,
+    "ms": 206,
+    "total": 21854,
+    "draft": true
+  }
+}

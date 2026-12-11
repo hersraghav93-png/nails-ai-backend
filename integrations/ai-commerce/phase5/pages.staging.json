@@ -11,6 +11,7 @@
   },
   "secrets": ["NBD5_PROXY_KEY"],
   "compatibilityDate": "2026-12-10",
+  "compatibilityFlags": ["fetch_redirect_error"],
   "observability": {"enabled": true, "traces": {"enabled": true}},
   "notes": "Apply only supported Pages deployment settings, with sanitized logging and plan capability check. This is a reviewed configuration manifest, not a Wrangler deploy command. No DNS or production project changes."
 }

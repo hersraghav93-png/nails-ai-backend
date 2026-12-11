@@ -1,0 +1,95 @@
+{
+  "environment": "staging",
+  "database": "nbd_divv2_acceptance",
+  "targetFingerprint": "ee02305293a48c8b7cc4616cef65175127dbc2c39cfdcecee60bd7faac17ba08",
+  "recoveryDatabase": "nbd_divv2_acceptance_recovery",
+  "recoveryFingerprint": "0a021806b58e5108356f2655f1f28e3293abf3615fd13c166bfbcc97036879db",
+  "restoreVerified": true,
+  "dumpSha256": "67604faa9ed6ad1f9ad557cd9cbbc5536e1f721ea63215888bfef8c034b9f819",
+  "dumpBytes": 191468,
+  "tables": 53,
+  "constraints": 525,
+  "constraintHash": "2fd873e10c136a793495e43832c576dc1a170c99dc6fc18210a3c90c816046f9",
+  "catalogueHash": "bda88d20860b7cfebeb2aa1aae6492f0a402e2bf9fd16494b94cb5dadb32ca42",
+  "catalogueRows": 22,
+  "available": 20,
+  "services": 5,
+  "usersAtRestore": 0,
+  "ordersAtRestore": 0,
+  "bookingsAtRestore": 0,
+  "ledger": [
+    {
+      "id": "010_nbd_divv2_release",
+      "checksum": "e6d70d2f537022295b705d10e27d8c720c29d70d7448931e0dd4b821badadfcf"
+    },
+    {
+      "id": "011_scoped_runtime",
+      "checksum": "6200ca4a98e9c61988ca4aadec1eb76b81e3a4bae8abcfcbadf342dd9fcd4ecd"
+    }
+  ],
+  "initialControls": [
+    {
+      "website_enabled": false,
+      "inference_killed": true,
+      "outbound_killed": true,
+      "marketing_killed": true,
+      "killed": true,
+      "offers": 0
+    }
+  ],
+  "loginPrivilegeResults": [
+    {
+      "createdb": false,
+      "createpub": false,
+      "users": false,
+      "roles": false,
+      "products": false,
+      "orders": false,
+      "integration": true
+    },
+    {
+      "createdb": false,
+      "createpub": false,
+      "users": true,
+      "roles": false,
+      "products": false,
+      "orders": true,
+      "integration": false
+    }
+  ],
+  "roleCount": 4,
+  "roleChecks": [
+    {
+      "rolsuper": false,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolreplication": false,
+      "rolbypassrls": false,
+      "elevated": false
+    },
+    {
+      "rolsuper": false,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolreplication": false,
+      "rolbypassrls": false,
+      "elevated": false
+    },
+    {
+      "rolsuper": false,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolreplication": false,
+      "rolbypassrls": false,
+      "elevated": false
+    },
+    {
+      "rolsuper": false,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolreplication": false,
+      "rolbypassrls": false,
+      "elevated": false
+    }
+  ]
+}
