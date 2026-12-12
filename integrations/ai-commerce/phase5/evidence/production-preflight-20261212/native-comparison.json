@@ -1,0 +1,82 @@
+{
+  "utc": "2026-12-12T13:00:03.666Z",
+  "source": "da59c4f42bf7e50433214755b687172c8762ac6e66c4ed0723c64e66dd568f03",
+  "native": "9858d67e1c76f6e737f85b5a6503e2a51773d90145bcab3a820ebebfb60e5abb",
+  "logical": "d9dd2d8db735a7b7ef042991e318e67d81e16a42698861209eca37f48005ffae",
+  "backupMatches": true,
+  "exactNativeDefaults": true,
+  "logicalDefaults": 0,
+  "member": false,
+  "canSet": false,
+  "checksPerTarget": 2108,
+  "privileges": [
+    true,
+    true
+  ],
+  "schemaAndConnect": [
+    true,
+    true
+  ],
+  "managedObjects": [
+    0,
+    0,
+    0
+  ],
+  "nativeMatch": {
+    "tables": true,
+    "constraints": true,
+    "indexes": true,
+    "extensions": true,
+    "grants": true,
+    "sequences": true,
+    "roles": true
+  },
+  "logicalMatch": {
+    "tables": true,
+    "constraints": true,
+    "indexes": true,
+    "extensions": true,
+    "grants": true,
+    "sequences": true,
+    "roles": true
+  },
+  "changedTableDigests": [
+    0,
+    0
+  ],
+  "restoreVerified": false,
+  "branch": {
+    "id": "br-super-moon-b3krvgiz",
+    "parent": "br-lucky-boat-b32cw1oo",
+    "forkLSN": "0/4E79AF8",
+    "createdUtc": "2026-12-12T12:24:48Z",
+    "init": "parent-data",
+    "nativeDatabase": "neondb",
+    "restoredDatabase": "nbd_rc2_production_recovery"
+  },
+  "identity": {
+    "portal": "/admin.html",
+    "sessionAgeSeconds": 29,
+    "project": "nails-by-divya",
+    "sameUID": true,
+    "passwordSession": true,
+    "meStatus": 200,
+    "role": "super_operator",
+    "permissionsVerified": [
+      "orders:read",
+      "orders:update_status",
+      "audit:view",
+      "config:edit",
+      "discounts:manage"
+    ],
+    "firebaseVerified": false,
+    "linkedPhone": false,
+    "seedIdAndNumberMatch": true,
+    "phoneStampAtCreation": true,
+    "bothStampsBeforeFirebaseAccount": true,
+    "operatorMountVerified": false
+  },
+  "originalReceiptUnchanged": true,
+  "approvedAlternative": false,
+  "comment": "Results in array order are native and logical. The old receipt remains false. No restore over production and no new resources."
+}
