@@ -1,0 +1,42 @@
+{
+  "start": "2026-12-12T09:18:37.204Z",
+  "calls": [
+    {
+      "path": "/commerce/ready",
+      "status": 503,
+      "ms": 12904
+    },
+    {
+      "path": "/commerce/ready",
+      "status": 200,
+      "ms": 18652
+    },
+    {
+      "path": "/commerce/session",
+      "status": 200,
+      "ms": 18947
+    },
+    {
+      "path": "/commerce/message",
+      "status": 200,
+      "ms": 19197
+    }
+  ],
+  "attempts": [],
+  "document": {
+    "status": 200,
+    "ms": 590
+  },
+  "widgetOpened": 806,
+  "startClick": 819,
+  "guide": 1,
+  "guideMs": 941,
+  "saved": true,
+  "reply": {
+    "status": 200,
+    "total": 19201,
+    "draft": true,
+    "question": true
+  },
+  "automatic": true
+}

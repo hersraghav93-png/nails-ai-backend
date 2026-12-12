@@ -1,0 +1,15 @@
+{
+  "start": "2026-12-12T09:02:01.756Z",
+  "calls": [],
+  "attempts": [],
+  "cancel": {
+    "ready": 1,
+    "writes": 0,
+    "preserved": true
+  },
+  "exhaustion": {
+    "ready": 4,
+    "writes": 0,
+    "preserved": true
+  }
+}

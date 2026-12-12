@@ -1,0 +1,113 @@
+{
+  "dateIST": "2026-12-12",
+  "environment": "staging",
+  "backend": {
+    "service": "srv-dbq9l567bikc73dclqdg",
+    "commit": "9388931e9d6a2cf5f6970259f0555b12a7cbbd1f",
+    "deployment": "dep-dcegmnl9el5s73amk0ag",
+    "artifact": "977ebfaaf328923dff7b3aa1414bca94c4b43cf59cf9a3576638e0b15fb0195f"
+  },
+  "pages": {
+    "project": "nailsbydivya-staging",
+    "commit": "71360115f50d205d5f4de345cc7af72f685bf9c8",
+    "deployment": "f1a67ee3-d539-439a-859d-a494ec2c79d1",
+    "artifact": "a7b39841edd0dfb493ff7fd43a8cc3eef2d126513a7ec9a924d1278ccabfc372"
+  },
+  "productionCandidate": "1584d0b4f41659f54d1c4ac25ca0ae2418201be692ca13a32639969ff6248dc1",
+  "firebase": {
+    "project": "nails-by-divya-staging",
+    "owner": {
+      "emailExchange": 200,
+      "verified": true,
+      "privateGrant": "RC2_OWNER_GRANTED",
+      "unauthorizedRejected": true,
+      "otherCustomerRejected": true,
+      "replayRejected": true,
+      "role": "super_operator",
+      "session": 200,
+      "dashboard": 200
+    },
+    "staff": {
+      "emailExchange": 200,
+      "verified": true,
+      "customerDashboard": 403,
+      "role": "staff_artist",
+      "session": 200,
+      "dashboard": 200,
+      "inbox": 200,
+      "audit": 403,
+      "offers": 403,
+      "kill": 403,
+      "revokedSession": 403,
+      "revokedDashboard": 403,
+      "removed": true
+    },
+    "mockNegativeProofs": 15
+  },
+  "operator": {
+    "review": 200,
+    "prepare": 200,
+    "approve": 200,
+    "reviewStatus": "approved",
+    "outboxCreated": false,
+    "sendAllowed": false,
+    "conversation": [
+      [
+        "takeover",
+        "human",
+        true
+      ],
+      [
+        "resume",
+        "active",
+        true
+      ],
+      [
+        "support_revoke",
+        "blocked",
+        false
+      ]
+    ],
+    "inactiveProposalRevision": 2,
+    "kill": 200,
+    "pausedReadiness": 503,
+    "restoredReadiness": 200
+  },
+  "scope": {
+    "directBackend": 403,
+    "foreignOrigin": 403,
+    "guestDashboard": 401,
+    "analyticsValid": 200,
+    "analyticsPersisted": false,
+    "analyticsUnknown": 400,
+    "businessSettingsInsertUpdate": false,
+    "divvInsertUpdateTestedAndDenied": [
+      "business_settings",
+      "users",
+      "user_roles",
+      "products",
+      "orders"
+    ]
+  },
+  "database": {
+    "name": "nbd_divv2_acceptance",
+    "newDDL": false,
+    "users": 1,
+    "assignedRoles": 1,
+    "ordersBefore": 1,
+    "ordersAfter": 2,
+    "checkoutAttemptsAfter": 2,
+    "bookings": 0,
+    "payments": 0,
+    "notificationBlocks": 2,
+    "providerReceipts": 0,
+    "website_enabled": true,
+    "inference_killed": true,
+    "outbound_killed": true,
+    "marketing_killed": true,
+    "lifecycle_killed": true,
+    "activeOffers": 0,
+    "outbox": 0,
+    "catalogueSha256": "bda88d20860b7cfebeb2aa1aae6492f0a402e2bf9fd16494b94cb5dadb32ca42"
+  }
+}

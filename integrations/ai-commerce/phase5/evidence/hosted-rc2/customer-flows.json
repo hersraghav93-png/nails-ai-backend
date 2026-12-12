@@ -1,0 +1,27 @@
+{
+  "requestsMocked": 0,
+  "hostedTLS": true,
+  "actualCandidate": true,
+  "providerSends": false,
+  "errors": [],
+  "guestCart": true,
+  "coupon": [
+    422,
+    "COUPON_NOT_SUPPORTED"
+  ],
+  "totals": [
+    "₹1099",
+    "-₹500",
+    "₹599"
+  ],
+  "created": 201,
+  "reference": "NBD-ORD-1002",
+  "total": 599,
+  "simulatedLoss": true,
+  "replay": 200,
+  "sameKeyCartOrder": true,
+  "confirmedReference": true,
+  "orderStatus": "PENDING",
+  "paymentStatus": "PENDING",
+  "bookingDialog": true
+}
