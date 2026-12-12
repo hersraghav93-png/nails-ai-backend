@@ -19,6 +19,7 @@ const suites = [
   "testAiCommercePromotions",
   "testAiCommercePhase3",
   "testAiCommerceDivv2",
+  "testAiCommerceRegional",
   "testAiCommerceLifecycle3b",
   "testAiCommercePromotionConsole3b",
   "testAiCommerceHub3b",

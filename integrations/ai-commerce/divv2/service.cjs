@@ -26,12 +26,16 @@ class Divv2Service {
     if(typeof text!=="string" || !text.trim() || text.length>4000 || !UUID.test(requestId))throw fault("INVALID_PREVIEW_MESSAGE");
     const mid="preview."+identity(this.config,"divv2_request",route.channel,route.accountId,route.subjectId,requestId);
     const e=event(this.config,route.channel,route.accountId,route.subjectId,mid,text,Date.now());
-    await this.admit(e,"local_preview",true);
-    return this.render(e.id);
+    const admitted=await this.#record(e,"local_preview",true,true);
+    // Never generate until admission and the new lease have committed.
+    return admitted.lease ? this.#finish(e.id,admitted.lease) : this.render(e.id);
   }
   async admit(e,admission,initialConsent=false) {
+    return this.#record(e,admission,initialConsent,false);
+  }
+  async #record(e,admission,initialConsent,renderWebsiteText) {
     if(!["local_preview","signed_provider"].includes(admission))throw fault("INVALID_ADMISSION");
-    this.route({channel:e.channel,accountId:e.route?.accountId,subjectId:e.route?.subjectId});
+    const route=this.route({channel:e.channel,accountId:e.route?.accountId,subjectId:e.route?.subjectId});
     if(e.conversationId!==this.conversation({channel:e.channel,...e.route}))throw fault("CONVERSATION_SCOPE_MISMATCH",403);
     if(admission==="local_preview"&&e.channel!=="website")throw fault("WEBSITE_PREVIEW_ONLY",403);
     if(admission==="signed_provider"&&!["whatsapp","instagram","messenger"].includes(e.channel))throw fault("SOCIAL_CHANNEL_NOT_ALLOWED",403);
@@ -42,24 +46,53 @@ class Divv2Service {
       const transactionalStore=Object.create(this.store);
       transactionalStore.tx=async fn=>fn(db);
       const result=await transactionalStore.ingest([e]);
-      const locked=(await db.query(`SELECT row_to_json(c) AS conversation,row_to_json(i) AS inbox
+      const locked=(await db.query(`SELECT c.id,c.state,c.version,c.support_consent,
+        i.conversation_id,i.ciphertext,i.status,i.lease_until,i.expires_at,
+        EXISTS(SELECT 1 FROM nbd_ai.divv2_events WHERE event_id=i.id) AS prior,
+        EXISTS(SELECT 1 FROM nbd_ai.drafts WHERE event_id=i.id) AS drafted,
+        EXISTS(SELECT 1 FROM nbd_ai.consent_events WHERE conversation_id=c.id) AS consent_recorded
         FROM nbd_ai.conversations c JOIN nbd_ai.inbox i ON i.conversation_id=c.id
         WHERE c.id=$1 AND i.id=$2 FOR UPDATE OF c,i`,[e.conversationId,e.id])).rows[0];
-      const c=locked?.conversation,i=locked?.inbox;
-      if(!i || i.conversation_id!==e.conversationId || !i.ciphertext || unseal(this.config,i.ciphertext,e.id).text!==e.text)throw fault("PREVIEW_IDEMPOTENCY_CONFLICT",409);
-      const prior=(await db.query("SELECT * FROM nbd_ai.divv2_events WHERE event_id=$1",[e.id])).rows[0];
-      if(!prior && ((i.status==="processing"&&new Date(i.lease_until)>new Date()) || (await db.query("SELECT 1 FROM nbd_ai.drafts WHERE event_id=$1",[e.id])).rowCount))throw fault("EVENT_OWNED_BY_OTHER_WORKER",409);
+      const text=locked?.ciphertext && unseal(this.config,locked.ciphertext,e.id).text;
+      if(!locked?.ciphertext || locked.conversation_id!==e.conversationId || text!==e.text)throw fault("PREVIEW_IDEMPOTENCY_CONFLICT",409);
+      if(!locked.prior && ((locked.status==="processing"&&locked.lease_until>new Date()) || locked.drafted))throw fault("EVENT_OWNED_BY_OTHER_WORKER",409);
       // Only an initial, explicitly checked LOCAL PREVIEW consent is recorded.
       // Provider delivery or a repeat request never supplies implicit consent.
-      if(initialConsent===true && admission==="local_preview" && c.state==="active" && c.version===1 && !c.support_consent &&
-        !(await db.query("SELECT 1 FROM nbd_ai.consent_events WHERE conversation_id=$1 LIMIT 1",[c.id])).rowCount){
-        await db.query("UPDATE nbd_ai.conversations SET support_consent=true,version=version+1 WHERE id=$1",[c.id]);
-        await db.query("INSERT INTO nbd_ai.consent_events(conversation_id,purpose,granted,evidence_digest) VALUES($1,'support',true,$2)",[c.id,identity(this.config,"divv2_preview_consent",e.id)]);
-        await this.store.audit(db,"DIVV_PREVIEW_CONSENT","operator",c.id,e.id);
+      let version=locked.version,consented=locked.support_consent;
+      if(result.accepted===1 && initialConsent===true && admission==="local_preview" && locked.state==="active" &&
+        version===1 && !consented && !locked.consent_recorded){
+        const granted=await db.query(`WITH consent AS (
+            UPDATE nbd_ai.conversations SET support_consent=true,version=version+1
+            WHERE id=$1 AND state='active' AND version=1 AND NOT support_consent RETURNING id,version
+          ), evidence AS (
+            INSERT INTO nbd_ai.consent_events(conversation_id,purpose,granted,evidence_digest)
+            SELECT id,'support',true,$2 FROM consent RETURNING conversation_id
+          ), recorded AS (
+            INSERT INTO nbd_ai.audit(code,actor,conversation_id,event_id)
+            SELECT 'DIVV_PREVIEW_CONSENT','operator',conversation_id,$3 FROM evidence
+          ) SELECT version FROM consent`,[locked.id,identity(this.config,"divv2_preview_consent",e.id),e.id]);
+        if(!granted.rowCount)throw fault("DIVV_CONSENT_CHANGED",409);
+        version=granted.rows[0].version;consented=true;
       }
-      await db.query("INSERT INTO nbd_ai.divv2_events(event_id,conversation_id,admission) VALUES($1,$2,$3) ON CONFLICT(event_id) DO NOTHING",[e.id,c.id,admission]);
-      await db.query("UPDATE nbd_ai.inbox SET status='done',lease_id=null,lease_until=null WHERE id=$1",[e.id]);
-      return {eventId:e.id,conversationId:c.id,duplicate:result.duplicates===1,reviewOnly:true};
+      // Only the first insert of an active, consented web enquiry can own a
+      // fresh lease. Replays, paused events and providers use the locked reader.
+      const claim=renderWebsiteText && admission==="local_preview" && result.accepted===1 && !locked.prior &&
+        e.kind==="text" && locked.state==="active" && consented && locked.expires_at>new Date();
+      const leaseId=claim?crypto.randomUUID():null;
+      const registered=await db.query(`WITH done AS (
+          UPDATE nbd_ai.inbox SET status='done',lease_id=null,lease_until=null
+          WHERE id=$1 AND conversation_id=$2 RETURNING id,conversation_id
+        )
+        INSERT INTO nbd_ai.divv2_events(event_id,conversation_id,admission,state,lease_id,lease_until)
+        SELECT id,conversation_id,$3,CASE WHEN $4::uuid IS NULL THEN 'pending' ELSE 'rendering' END,
+          $4,CASE WHEN $4::uuid IS NOT NULL THEN clock_timestamp()+interval '15 seconds' END
+        FROM done ON CONFLICT(event_id) DO NOTHING RETURNING lease_id`,[e.id,locked.id,admission,leaseId]);
+      const receipt={eventId:e.id,conversationId:locked.id,duplicate:result.duplicates===1,reviewOnly:true};
+      if(claim){
+        if(registered.rows[0]?.lease_id!==leaseId)throw fault("DIVV_REPLY_LEASE_LOST",409);
+        receipt.lease={eventId:e.id,conversationId:locked.id,version,leaseId,text,route};
+      }
+      return receipt;
     });
   }
   async render(eventId) {
@@ -79,6 +112,9 @@ class Divv2Service {
       const leaseId=crypto.randomUUID();await db.query("UPDATE nbd_ai.divv2_events SET state='rendering',lease_id=$2,lease_until=now()+interval '15 seconds' WHERE event_id=$1",[eventId,leaseId]);
       return {eventId,conversationId:r.conversation_id,version:r.version,leaseId,text:unseal(this.config,r.ciphertext,eventId).text,route};
     });
+    return this.#finish(eventId,lease);
+  }
+  async #finish(eventId,lease) {
     if(lease.paused)return {...lease,sendAllowed:false};
     if(lease.error)return {...lease,sendAllowed:false,retryAutomatically:false};
     if(lease.ready)return this.response(eventId);
@@ -96,9 +132,18 @@ class Divv2Service {
         if(r.lease_id!==lease.leaseId || new Date(r.lease_until)<=new Date())throw fault("DIVV_REPLY_LEASE_LOST",409);
         if(c.state!=="active" || !c.support_consent || c.version!==lease.version){await db.query("UPDATE nbd_ai.divv2_events SET state='paused',lease_id=null,lease_until=null WHERE event_id=$1",[eventId]);return;}
         if(draft.requiresHuman===true){await db.query("UPDATE nbd_ai.conversations SET state='human',version=version+1 WHERE id=$1",[c.id]);await db.query("UPDATE nbd_ai.divv2_events SET state='paused',lease_id=null,lease_until=null WHERE event_id=$1",[eventId]);await this.store.audit(db,"DIVV_HUMAN_HANDOVER","worker",c.id,eventId);return;}
-        await db.query("INSERT INTO nbd_ai.drafts(event_id,conversation_id,ciphertext) VALUES($1,$2,$3) ON CONFLICT(event_id) DO NOTHING",[eventId,c.id,seal(this.config,draft,eventId)]);
-        await db.query("UPDATE nbd_ai.divv2_events SET state='ready',lease_id=null,lease_until=null WHERE event_id=$1",[eventId]);
-        await this.store.audit(db,"DIVV_REVIEW_DRAFT_READY","worker",c.id,eventId);
+        const saved=await db.query(`WITH drafted AS (
+            INSERT INTO nbd_ai.drafts(event_id,conversation_id,ciphertext)
+            VALUES($1,$2,$3) ON CONFLICT(event_id) DO NOTHING RETURNING event_id
+          ), ready AS (
+            UPDATE nbd_ai.divv2_events v SET state='ready',lease_id=null,lease_until=null
+            FROM drafted d WHERE v.event_id=d.event_id AND v.conversation_id=$2 AND v.state='rendering'
+              AND v.lease_id=$4 AND v.lease_until>clock_timestamp() RETURNING v.event_id
+          )
+          INSERT INTO nbd_ai.audit(code,actor,conversation_id,event_id)
+          SELECT 'DIVV_REVIEW_DRAFT_READY','worker',$2,event_id FROM ready`,
+          [eventId,c.id,seal(this.config,draft,eventId),lease.leaseId]);
+        if(saved.rowCount!==1)throw fault("DIVV_REPLY_LEASE_LOST",409);
       });
       return this.response(eventId);
     }catch(err){

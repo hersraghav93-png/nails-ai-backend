@@ -15,7 +15,7 @@ const config={identityKey:key(),opsKey:key(),dataKey:crypto.randomBytes(32),test
 const [a,b,ig,ms,wa]=config.testBindings,pool=getPool(),store=new Store(pool,config);let calls=0,mode="ok",checks=0,server;
 const draft=text=>({disclosure:"NBD automated assistant",body:"Synthetic safe reply for "+text,digest:crypto.createHash("sha256").update(text).digest("hex"),intent:"sizing",language:"en",claims:[],sendAllowed:false});
 const core={reply:async input=>{calls++;assert.ok(config.testBindings.some(r=>r.channel===input.channel&&r.accountId===input.accountId&&r.subjectId===input.subjectId));
-  if(mode==="error")throw Error("SENSITIVE_PROVIDER_DETAIL_NEVER_EXPOSE");if(mode==="slow")await new Promise(resolve=>setTimeout(resolve,80));if(mode==="takeover")await store.control(service.conversation(input),"takeover","Synthetic takeover during grounding");return draft(input.text);}};
+  if(mode==="error")throw Error("SENSITIVE_PROVIDER_DETAIL_NEVER_EXPOSE");if(mode==="takeover")await store.control(service.conversation(input),"takeover","Synthetic takeover during grounding");return draft(input.text);}};
 const proofs=new Map();
 const service=new Divv2Service({store,config,core,linkProofVerifier:async({token})=>proofs.get(token)});
 async function reset(){await query("TRUNCATE nbd_ai.conversations,nbd_ai.audit,nbd_ai.quota RESTART IDENTITY CASCADE");calls=0;mode="ok";proofs.clear();}
@@ -29,7 +29,79 @@ async function main(){const dir=path.resolve(__dirname,"../integrations/ai-comme
   await check("website preview persists encrypted isolated transcripts and does not dispatch",async()=>{const result=await message();assert.equal(result.sendAllowed,false);assert.ok(result.draft.body);assert.equal(result.reviewOnly,true);const t=await service.transcript(a);assert.equal(t.messages.length,1);assert.equal((await service.transcript(b)).messages.length,0);assert.equal((await query("SELECT status FROM nbd_ai.inbox")).rows[0].status,"done");assert.equal((await query("SELECT count(*)::int AS n FROM nbd_ai.outbox")).rows[0].n,0);const row=(await query("SELECT ciphertext FROM nbd_ai.inbox")).rows[0];assert.ok(!row.ciphertext.includes("How to size"));assert.equal(calls,1);});
   await check("request id dedupe is durable while conflicting text is rejected",async()=>{const id=crypto.randomUUID(),first=await message(a,"Measure help",id),again=await message(a,"Measure help",id);assert.equal(first.eventId,again.eventId);assert.equal(calls,1);await assert.rejects(message(a,"different",id),{code:"PREVIEW_IDEMPOTENCY_CONFLICT"});assert.equal((await service.transcript(a)).messages.length,1);});
   await check("atomic preview admission cannot be claimed by the general review worker",async()=>{await message();assert.equal(await store.claim(),null);assert.equal((await query("SELECT count(*)::int AS n FROM nbd_ai.divv2_events")).rows[0].n,1);});
-  await check("concurrent duplicates render only once",async()=>{mode="slow";const id=crypto.randomUUID(),r=await Promise.allSettled([message(a,"Same",id),message(a,"Same",id)]);assert.equal(calls,1);assert.equal(r.filter(x=>x.status==="fulfilled").length,1);assert.equal(r.find(x=>x.status==="rejected").reason.code,"DIVV_REPLY_IN_PROGRESS");});
+  await check("atomic quota charging rejects either limit without partial admission and bypasses controls",async()=>{
+    for(const bucket of ["inbound:global","inbound:"+service.conversation(a)]){
+      await reset();
+      const limit=bucket==="inbound:global"?100:10;
+      await query("INSERT INTO nbd_ai.quota SELECT $1,date_trunc('minute',now())+k*interval '1 minute',$2 FROM generate_series(0,1) k",[bucket,limit]);
+      await assert.rejects(message(),{code:"RATE_LIMITED"});
+      const r=(await query(`SELECT (SELECT count(*) FROM nbd_ai.quota)::int AS buckets,
+        (SELECT sum(used) FROM nbd_ai.quota)::int AS used,(SELECT count(*) FROM nbd_ai.conversations)::int AS conversations,
+        (SELECT count(*) FROM nbd_ai.audit)::int AS audits,(SELECT count(*) FROM nbd_ai.inbox)::int AS inbox`)).rows[0];
+      assert.deepEqual(r,{buckets:2,used:2*limit,conversations:0,audits:0,inbox:0});
+      assert.equal((await message(a,"STOP")).state,"blocked");assert.equal(calls,0);
+      assert.equal((await query("SELECT count(*)::int n FROM nbd_ai.consent_events WHERE NOT granted")).rows[0].n,2);
+    }
+  });
+  await check("new leases commit before generation, replay charges once and a lost reply is recovered",async()=>{
+    const id=crypto.randomUUID();let generated=0;
+    const isolated=new Divv2Service({store,config,core:{reply:async({text})=>{
+      const row=(await query(`SELECT v.state,i.status,v.lease_id IS NOT NULL AS leased,c.support_consent
+        FROM nbd_ai.divv2_events v JOIN nbd_ai.inbox i ON v.event_id=i.id
+        JOIN nbd_ai.conversations c ON c.id=v.conversation_id`)).rows[0];
+      assert.deepEqual(row,{state:"rendering",status:"done",leased:true,support_consent:true});generated++;return draft(text);
+    }}});
+    const args={route:a,text:"Size?",requestId:id,consent:true};
+    const first=await isolated.message(args),again=await isolated.message(args);
+    assert.equal(generated,1);assert.deepEqual(again,first);assert.ok(first.draft);assert.equal(first.lease,undefined);
+    assert.deepEqual((await query("SELECT used FROM nbd_ai.quota")).rows,[{used:1},{used:1}]);
+    assert.deepEqual((await query("SELECT code FROM nbd_ai.audit ORDER BY id")).rows.map(r=>r.code),["EVENT_ACCEPTED","DIVV_PREVIEW_CONSENT","DIVV_REVIEW_DRAFT_READY"]);
+    assert.equal((await query("SELECT count(*)::int n FROM nbd_ai.consent_events")).rows[0].n,1);
+  });
+  await check("revocation, version drift, or expired/replaced lease during grounding prevents draft and ready audit",async()=>{
+    for(const race of ["withdraw","resume","expire","steal"]){
+      await reset();const cid=service.conversation(a);
+      const isolated=new Divv2Service({store,config,core:{reply:async({text})=>{
+        if(race==="withdraw")await store.control(cid,"support_revoke","Disposable consent withdrawal");
+        if(race==="resume"){await store.control(cid,"takeover","Disposable operator takeover");await store.control(cid,"resume","Disposable operator resume");}
+        if(race==="expire")await query("UPDATE nbd_ai.divv2_events SET lease_until=now()-interval '1 second'");
+        if(race==="steal")await query("UPDATE nbd_ai.divv2_events SET lease_id=$1",[crypto.randomUUID()]);
+        return draft(text);
+      }}});
+      const answer=await isolated.message({route:a,text:"Size?",requestId:crypto.randomUUID(),consent:true});
+      assert.equal(answer.sendAllowed,false);assert.ok(answer.error||answer.paused);assert.equal(answer.draft,undefined);
+      assert.equal((await query("SELECT 1 FROM nbd_ai.drafts")).rowCount,0);
+      assert.equal((await query("SELECT 1 FROM nbd_ai.audit WHERE code='DIVV_REVIEW_DRAFT_READY'")).rowCount,0);
+      const v=(await query("SELECT state FROM nbd_ai.divv2_events")).rows[0];
+      assert.equal(v.state,({withdraw:"paused",resume:"paused",expire:"error",steal:"rendering"})[race]);
+    }
+  });
+  await check("an admitted pending website event stays unleased until render and retries cannot create consent",async()=>{
+    const id=crypto.randomUUID(),mid="preview."+identity(config,"divv2_request",a.channel,a.accountId,a.subjectId,id);
+    const evt=require("../integrations/ai-commerce/meta.cjs").event(config,a.channel,a.accountId,a.subjectId,mid,"Size?",Date.now());
+    const receipt=await service.admit(evt,"local_preview",false);
+    assert.equal(receipt.lease,undefined);
+    assert.deepEqual((await query("SELECT state,lease_id FROM nbd_ai.divv2_events")).rows,[{state:"pending",lease_id:null}]);
+    assert.equal((await message(a,"Size?",id)).paused,true);assert.equal(calls,0);
+    assert.equal((await query("SELECT 1 FROM nbd_ai.consent_events")).rowCount,0);
+    await store.control(service.conversation(a),"support_grant","Explicit reconsent in disposable fixture");
+    assert.ok((await service.render(evt.id)).draft);assert.equal(calls,1);
+  });
+  await check("concurrent duplicates render only once",async()=>{
+    // Hold the real committed lease across the second request, independent of CPU or disk speed.
+    let signal,release;
+    const entered=new Promise(resolve=>{signal=resolve;}),gate=new Promise(resolve=>{release=resolve;});
+    const isolated=new Divv2Service({store,config,core:{reply:async({text})=>{calls++;signal();await gate;return draft(text);}}});
+    const args={route:a,text:"Same",requestId:crypto.randomUUID(),consent:true};
+    const first=isolated.message(args);
+    try{
+      await Promise.race([entered,first.then(()=>assert.fail("generation did not hold the lease"))]);
+      await assert.rejects(isolated.message(args),{code:"DIVV_REPLY_IN_PROGRESS"});
+    }finally{release();}
+    const reply=await first;assert.ok(reply.draft);
+    assert.deepEqual(await isolated.message(args),reply);assert.equal(calls,1);
+    assert.equal((await query("SELECT 1 FROM nbd_ai.drafts")).rowCount,1);
+  });
   await check("channel account and subject HMAC scopes remain separate",async()=>{await message(a,"Private A");await message(b,"Private B");assert.notEqual(service.conversation(a),service.conversation(ig));assert.notEqual(service.conversation(a),service.conversation(b));assert.deepEqual((await service.transcript(a)).messages.map(m=>m.text),["Private A"]);await assert.rejects(message({...a,subjectId:"unknown"}),{code:"DIVV_TEST_ROUTE_REQUIRED"});await assert.rejects(message(ig),{code:"WEBSITE_PREVIEW_ONLY"});});
   await check("handover works before the first enquiry and never grants implicit consent",async()=>{assert.equal((await service.handover(a)).paused,true);const c=(await query("SELECT state,support_consent FROM nbd_ai.conversations WHERE id=$1",[service.conversation(a)])).rows[0];assert.equal(c.state,"human");assert.equal(c.support_consent,false);assert.equal((await message()).paused,true);assert.equal(calls,0);});
   await check("STOP and takeover prevent core replies and cannot auto resume",async()=>{await message();await message(a,"STOP");const before=calls;assert.equal((await message(a,"new question")).paused,true);assert.equal(calls,before);assert.equal((await query("SELECT state FROM nbd_ai.conversations WHERE id=$1",[service.conversation(a)])).rows[0].state,"blocked");});

@@ -21,6 +21,37 @@ class Store {
       DO UPDATE SET used=nbd_ai.quota.used+1 WHERE nbd_ai.quota.used < $2 RETURNING used`, [bucket, limit]);
     if (!rowCount) throw fault("RATE_LIMITED", 429);
   }
+  async accountInbound(db, e) {
+    // The new inbox row is already visible to this statement and the conversation
+    // is locked. Count BOTH successful upserts or abort the entire ingress batch.
+    // Keep the backlog snapshot after the advisory lock (and after deduplication).
+    const {rows:[gate]} = await db.query(`WITH backlog AS (
+        SELECT EXISTS(SELECT 1 FROM nbd_ai.inbox WHERE status IN ('pending','processing')
+          OFFSET 1000 LIMIT 1) AS overloaded
+      ), charged AS (
+        INSERT INTO nbd_ai.quota(bucket,period,used)
+        SELECT bucket,date_trunc('minute',now()),1
+        FROM (VALUES ('inbound:' || $1::text),('inbound:global')) AS limits(bucket)
+        WHERE NOT (SELECT overloaded FROM backlog)
+        ON CONFLICT(bucket,period) DO UPDATE SET used=nbd_ai.quota.used+1
+        WHERE nbd_ai.quota.used < CASE WHEN EXCLUDED.bucket='inbound:global' THEN 100 ELSE 10 END
+        RETURNING bucket
+      ), admitted AS (
+        UPDATE nbd_ai.conversations
+          SET last_customer_at=GREATEST(last_customer_at,$2::timestamptz),
+              state=CASE WHEN $3 THEN 'human' ELSE state END,
+              version=version+CASE WHEN $3 THEN 1 ELSE 0 END
+        WHERE id=$1 AND (SELECT count(*) FROM charged)=2 RETURNING id
+      ), logged AS (
+        INSERT INTO nbd_ai.audit(code,actor,conversation_id,event_id)
+        SELECT CASE WHEN $3 THEN 'UNSUPPORTED_EVENT_HANDOFF' ELSE 'EVENT_ACCEPTED' END,
+          'ingress',id,$4 FROM admitted RETURNING id
+      )
+      SELECT overloaded,EXISTS(SELECT 1 FROM logged) AS ok FROM backlog`,
+      [e.conversationId, e.customerInitiated === false ? null : e.providerAt, e.kind === "unsupported", e.id]);
+    if (gate.overloaded) throw fault("INBOX_BACKLOG_FULL", 503);
+    if (!gate.ok) throw fault("RATE_LIMITED", 429);
+  }
   async ingest(events) {
     // Entire provider batch commits before HTTP acknowledgement. Duplicate IDs never rerun controls.
     return this.tx(async db => {
@@ -29,17 +60,17 @@ class Store {
       for (const e of [...events].sort((a, b) => a.conversationId.localeCompare(b.conversationId) || a.providerAt.localeCompare(b.providerAt) || a.id.localeCompare(b.id))) {
         await db.query(`INSERT INTO nbd_ai.conversations(id,channel,last_customer_at) VALUES($1,$2,$3)
           ON CONFLICT(id) DO NOTHING`, [e.conversationId, e.channel, e.customerInitiated === false ? "1970-01-01T00:00:00Z" : e.providerAt]);
-        await db.query("SELECT id FROM nbd_ai.conversations WHERE id=$1 FOR UPDATE", [e.conversationId]);
+        // A scalar subquery locks the parent before the insert, even on replay.
         const { rowCount } = await db.query(`INSERT INTO nbd_ai.inbox(id,conversation_id,kind,ciphertext,provider_at)
-          VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING RETURNING id`,
+          VALUES($1,(SELECT id FROM nbd_ai.conversations WHERE id=$2 FOR UPDATE),$3,$4,$5)
+          ON CONFLICT(id) DO NOTHING RETURNING id`,
         [e.id, e.conversationId, e.kind, seal(this.config, { text: e.text }, e.id), e.providerAt]);
         if (!rowCount) continue;
         // Control events bypass traffic quotas so an opt-out/takeover is never lost to throttling.
         if (["text", "unsupported"].includes(e.kind)) {
-          const backlog = await db.query("SELECT 1 FROM nbd_ai.inbox WHERE status IN ('pending','processing') OFFSET 1000 LIMIT 1");
-          if (backlog.rowCount) throw fault("INBOX_BACKLOG_FULL", 503);
-          await this.quota(db, "inbound:" + e.conversationId, 10);
-          await this.quota(db, "inbound:global", 100);
+          await this.accountInbound(db, e);
+          accepted++;
+          continue;
         }
         if (e.customerInitiated !== false) await db.query(`UPDATE nbd_ai.conversations SET last_customer_at=GREATEST(last_customer_at,$2)
           WHERE id=$1`, [e.conversationId, e.providerAt]);
@@ -48,11 +79,10 @@ class Store {
             marketing_consent=false,version=version+1 WHERE id=$1`, [e.conversationId]);
           for (const purpose of ["support", "marketing"]) await db.query(`INSERT INTO nbd_ai.consent_events
             (conversation_id,purpose,granted,evidence_digest) VALUES($1,$2,false,$3)`, [e.conversationId, purpose, e.id]);
-        } else if (["human", "unsupported"].includes(e.kind)) {
+        } else if (e.kind === "human") {
           await db.query("UPDATE nbd_ai.conversations SET state='human',version=version+1 WHERE id=$1", [e.conversationId]);
         }
-        await this.audit(db, e.kind === "stop" ? "CUSTOMER_OPT_OUT" : e.kind === "human" ? "HUMAN_TAKEOVER" :
-          e.kind === "unsupported" ? "UNSUPPORTED_EVENT_HANDOFF" : "EVENT_ACCEPTED", "ingress", e.conversationId, e.id);
+        await this.audit(db, e.kind === "stop" ? "CUSTOMER_OPT_OUT" : "HUMAN_TAKEOVER", "ingress", e.conversationId, e.id);
         accepted++;
       }
       return { accepted, duplicates: events.length - accepted };
