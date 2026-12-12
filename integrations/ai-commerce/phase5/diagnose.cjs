@@ -15,4 +15,10 @@ for(const [i,text] of ['How should I measure my nails?','Press on nails ko reuse
 await p.locator('#nbd-divv-input').fill(text);const pending=p.waitForResponse(r=>r.url()===site+'/commerce/message',{timeout:90000});const start=performance.now();await p.locator('#nbd-divv-'+(i?'send':'start')).click();const r=await pending,j=await r.json();const received=performance.now();await p.waitForFunction(body=>document.querySelector('#nbd-divv-log').textContent.includes(body),j.draft?.body,{timeout:10000});rows.push({kind,route:'message',sample:i,status:r.status(),ms:received-start,renderMs:performance.now()-received,language:j.draft?.language,body:j.draft?.body,timing:r.headers()['server-timing']});}
 // Withdraw only this diagnostic session's support consent, through the normal UI.
 await p.locator('#nbd-divv-end').click();await ctx.close();
+if(kind==='staging'&&label!=='baseline'){
+ const direct=await browser.newContext({baseURL:api,extraHTTPHeaders:{Origin:site,'x-nbd-edge-key':env.NBD5_PROXY_KEY,'x-nbd-site-origin':site}}),request=direct.request;
+ const s=await request.post('/commerce/session',{data:{consent:{support:true}}}),j=await s.json();assert.equal(s.status(),200);
+ for(const text of ['How should I measure my nails?','WORK-002 price and availability please']){const t=performance.now(),r=await request.post('/commerce/message',{headers:{'x-csrf-token':j.csrfToken},data:{text,requestId:crypto.randomUUID()}});const body=await r.json();rows.push({kind,route:'direct-message',status:r.status(),ms:performance.now()-t,timing:r.headers()['server-timing'],language:body.draft?.language});assert.equal(r.status(),200);}
+ await request.post('/commerce/consent',{headers:{'x-csrf-token':j.csrfToken},data:{support:false}});await direct.close();
+}
 } }finally{await browser.close();fs.writeFileSync(path.join(output,label+'.json'),JSON.stringify(rows,null,2));console.log(JSON.stringify(rows));}})().catch(e=>{console.log('Diagnostic stopped',e.name);process.exitCode=1});

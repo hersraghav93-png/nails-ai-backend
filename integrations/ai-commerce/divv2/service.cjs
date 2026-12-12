@@ -42,8 +42,10 @@ class Divv2Service {
       const transactionalStore=Object.create(this.store);
       transactionalStore.tx=async fn=>fn(db);
       const result=await transactionalStore.ingest([e]);
-      const c=(await db.query("SELECT * FROM nbd_ai.conversations WHERE id=$1 FOR UPDATE",[e.conversationId])).rows[0];
-      const i=(await db.query("SELECT * FROM nbd_ai.inbox WHERE id=$1 FOR UPDATE",[e.id])).rows[0];
+      const locked=(await db.query(`SELECT row_to_json(c) AS conversation,row_to_json(i) AS inbox
+        FROM nbd_ai.conversations c JOIN nbd_ai.inbox i ON i.conversation_id=c.id
+        WHERE c.id=$1 AND i.id=$2 FOR UPDATE OF c,i`,[e.conversationId,e.id])).rows[0];
+      const c=locked?.conversation,i=locked?.inbox;
       if(!i || i.conversation_id!==e.conversationId || !i.ciphertext || unseal(this.config,i.ciphertext,e.id).text!==e.text)throw fault("PREVIEW_IDEMPOTENCY_CONFLICT",409);
       const prior=(await db.query("SELECT * FROM nbd_ai.divv2_events WHERE event_id=$1",[e.id])).rows[0];
       if(!prior && ((i.status==="processing"&&new Date(i.lease_until)>new Date()) || (await db.query("SELECT 1 FROM nbd_ai.drafts WHERE event_id=$1",[e.id])).rowCount))throw fault("EVENT_OWNED_BY_OTHER_WORKER",409);
@@ -86,8 +88,11 @@ class Divv2Service {
       if(!draft || typeof draft.disclosure!=="string" || draft.disclosure.length>300 || typeof draft.body!=="string" || !draft.body.length || draft.body.length>10000 || draft.sendAllowed!==false || !/^[a-f0-9]{64}$/.test(draft.digest) ||
         typeof draft.intent!=="string" || !["en","hi","hinglish"].includes(draft.language) || !Array.isArray(draft.claims) || draft.claims.length>30 || JSON.stringify(draft).length>20000)throw fault("DIVV_INVALID_CORE_RESPONSE",503);
       await this.store.tx(async db=>{
-        const c=(await db.query("SELECT * FROM nbd_ai.conversations WHERE id=$1 FOR UPDATE",[lease.conversationId])).rows[0];
-        const r=(await db.query("SELECT * FROM nbd_ai.divv2_events WHERE event_id=$1 FOR UPDATE",[eventId])).rows[0];
+        const locked=(await db.query(`SELECT row_to_json(c) AS conversation,row_to_json(v) AS event
+          FROM nbd_ai.conversations c JOIN nbd_ai.divv2_events v ON v.conversation_id=c.id
+          WHERE c.id=$1 AND v.event_id=$2 FOR UPDATE OF c,v`,[lease.conversationId,eventId])).rows[0];
+        if(!locked)throw fault("DIVV_REPLY_LEASE_LOST",409);
+        const c=locked.conversation,r=locked.event;
         if(r.lease_id!==lease.leaseId || new Date(r.lease_until)<=new Date())throw fault("DIVV_REPLY_LEASE_LOST",409);
         if(c.state!=="active" || !c.support_consent || c.version!==lease.version){await db.query("UPDATE nbd_ai.divv2_events SET state='paused',lease_id=null,lease_until=null WHERE event_id=$1",[eventId]);return;}
         if(draft.requiresHuman===true){await db.query("UPDATE nbd_ai.conversations SET state='human',version=version+1 WHERE id=$1",[c.id]);await db.query("UPDATE nbd_ai.divv2_events SET state='paused',lease_id=null,lease_until=null WHERE event_id=$1",[eventId]);await this.store.audit(db,"DIVV_HUMAN_HANDOVER","worker",c.id,eventId);return;}
