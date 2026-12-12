@@ -1,6 +1,6 @@
 {
   "target": "production",
-  "artifactHash": "b060142a8c22ee000859133fb3041b830b8d0eb388e1d0566a40d65c5b9f5af7",
+  "artifactHash": "1584d0b4f41659f54d1c4ac25ca0ae2418201be692ca13a32639969ff6248dc1",
   "files": 611,
   "publicPages": 36,
   "output": "out\\production"
