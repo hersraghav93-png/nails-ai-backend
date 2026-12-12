@@ -10,12 +10,11 @@ Updated 12 December 2026 IST. [RC2 hosted results](phase5/RC2-HOSTED.md) · [Pro
 - [x] Checkout confirmation and duplicate-safe retry, booking dialog, analytics scope, language changes, seven widths, lazy loading, canonical set and staging noindex. Real Render wake recovered automatically. Neon was already active.
 - [x] Original staging rollback export verified against 21 keys. Preserve the protected receipt and encrypted backup.
 
-## Production release status after authorized preflight
+## Production website live · 12 December 2026
 
-- [x] Owner approved the exact [RC2 hashes](phase5/evidence/hosted-rc2/acceptance.json), existing-service configuration, website-only scope, release window, responsible operator, recovery point and rollback triggers. Accept the observed cold-start tradeoff and temporary outage behavior.
-- [x] Studio Admin sign-in succeeded with the existing owner UID and all five required permissions. The native recovery branch has both provider defaults. The logical restore and native copy match the business inventory and effective access.
-- [ ] Obtain the single decision in [RC2 production blockers](phase5/RC2-BLOCKERS.md) on verified mailbox proof and combined recovery acceptance. Firebase has no linked phone and email verification is false. The original logical-only receipt remains false. Require fresh proof and an independently supported receipt before migration 010.
-- [ ] After the failed administrator and recovery gates pass within the authorized scope, perform [the ordered release](phase5/RC2-RELEASE.md), test scoped grants and business API access, then complete live operator, privacy, storefront and SEO smoke checks. Stop on drift or failure. Keep all provider and promotion controls disabled.
+- [x] Owner approved the exact artifacts and the two supervised RC2 decisions. Native verified mailbox proof, pinned UID, fresh revocation-checked authentication and five existing permissions passed. No permanent MFA exception.
+- [x] Independent native plus logical recovery accepted. The original logical-only receipt remains false. Recheck both managed defaults before and after any future recovery.
+- [x] Applied 010 and scoped 011. Verified business compatibility, emergency pause and recovery, consent withdrawal, review without sending and all 36 public canonicals. See the [live evidence and rollback instructions](phase5/RC2-PRODUCTION.md).
 
 ## Deferred independently of website release
 
@@ -25,4 +24,4 @@ Updated 12 December 2026 IST. [RC2 hosted results](phase5/RC2-HOSTED.md) · [Pro
 - **Promotions** · [Owner policy decisions](phase4/OWNER-POLICIES.md) and [review examples](phase5/OFFER-REVIEW.md) remain inactive. Confirm eligibility dates, history, limits, eligible items, exclusions, complimentary grouping, coupons, stacking and shipping policy before activation. Delivery is confirmed separately.
 - **Lifecycle and Resend** · Keep marketing, reminders and campaigns off. Require separate marketing consent, server ownership, conversion and withdrawal suppression, takeover checks, quiet hours, sender approval, unsubscribe and verified delivery events. Preserve authentication mail independently.
 
-Current result is NO-GO. Stable production is retained. See [production preflight evidence](phase5/PRODUCTION-PREFLIGHT-2026-12-12.md). No migration or production deployment occurred.
+Current result is GO for deterministic website support only. Retention remains report-only. Future deployments and full database recovery require separate approval.

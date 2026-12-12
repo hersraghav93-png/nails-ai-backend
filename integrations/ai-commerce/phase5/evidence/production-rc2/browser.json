@@ -1,0 +1,74 @@
+{
+  "start": "2026-12-12T13:32:04.248Z",
+  "calls": [
+    {
+      "path": "/commerce/ready",
+      "status": 200,
+      "ms": 3608
+    },
+    {
+      "path": "/commerce/session",
+      "status": 200,
+      "ms": 4787
+    },
+    {
+      "path": "/commerce/message",
+      "status": 200,
+      "ms": 12263
+    },
+    {
+      "path": "/commerce/message",
+      "status": 200,
+      "ms": 19077
+    },
+    {
+      "path": "/commerce/message",
+      "status": 200,
+      "ms": 25876
+    },
+    {
+      "path": "/commerce/message",
+      "status": 200,
+      "ms": 33924
+    }
+  ],
+  "answers": [
+    {
+      "status": 200,
+      "elapsed": 10221,
+      "matched": true,
+      "body": "Place flexible tape across the widest part of each natural nail and mark both edges. Lay the tape flat against a ruler and note the width in millimetres (mm). Measure all ten nails, then share the left- and right-hand widths from thumb to pinky. The team can check your measurements before confirming your set."
+    },
+    {
+      "status": 200,
+      "elapsed": 6791,
+      "matched": true,
+      "body": "आपने टैब लगाए थे या नेल ग्लू? उसी के निर्देशों के अनुसार सेट हटाएँ। खींचें नहीं। अगर आसानी से न उतरे तो रुकें और दिव्या से पूछें।"
+    },
+    {
+      "status": 200,
+      "elapsed": 6780,
+      "matched": true,
+      "body": "You may be able to wear the set again. It depends on the adhesive, removal and care. Check each piece for damage before reapplying."
+    },
+    {
+      "status": 200,
+      "elapsed": 8063,
+      "matched": true,
+      "body": "Classic Micro French (WORK-002): ₹599.00 per set. Available to order. Delivery is confirmed separately before payment; this is an items price, not the final payable total.\nhttps://nailsbydivya.store/products/classic-micro-french/"
+    }
+  ],
+  "document": 200,
+  "lazy": true,
+  "consent": true,
+  "hasEvent": true,
+  "product": {
+    "url": "https://nailsbydivya.store/products/classic-micro-french/",
+    "price": true,
+    "image": 1024
+  },
+  "cart": 201,
+  "checkoutDialog": true,
+  "bookingDialog": true,
+  "step": "done"
+}

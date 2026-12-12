@@ -1,0 +1,36 @@
+{
+  "pages": 36,
+  "allOkay": true,
+  "files": [
+    {
+      "path": "/",
+      "status": 200,
+      "hash": "58e310932e3506f5fced2fadd9bd152c4777a64d1193c78afb1a3b9b5c567fe1",
+      "privateNoindex": false
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "hash": "da7e83ef497edcbb7f30382db040dc90d85dc815372c05b286baceda3aad658f",
+      "privateNoindex": false
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "hash": "c92656b3565ab9ee3796004376d4719bb69726357dbafa917cf257a49627dee5",
+      "privateNoindex": false
+    },
+    {
+      "path": "/account.html",
+      "status": 200,
+      "hash": "f05d0e6e3e7b6f7f7064a57563997243b0bdcf4a19dc7c0077f91e3a372bb0d8",
+      "privateNoindex": true
+    },
+    {
+      "path": "/admin.html",
+      "status": 200,
+      "hash": "4d214666c25112dc5500ec380f0538ccdd5deedcd1db42913536f00073427d33",
+      "privateNoindex": true
+    }
+  ]
+}
