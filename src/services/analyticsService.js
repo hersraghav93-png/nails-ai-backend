@@ -104,7 +104,8 @@ async function recordEvent(rawPayload) {
   }
   inMemoryDailyCounts[settingKey][eventName] = (inMemoryDailyCounts[settingKey][eventName] || 0) + 1;
 
-  // Persist daily aggregate to database (business_settings)
+  // Staging keeps only the already validated in-process daily counters.
+  if (process.env.NODE_ENV === "staging") return {success:true,event:eventName,date:dateStr,persisted:false};
   try {
     await query(
       `INSERT INTO business_settings (key, value, description)

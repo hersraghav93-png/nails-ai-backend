@@ -10,7 +10,7 @@ export async function commerceGateway(request,env){
  if(u.origin!==env.NBD5_STOREFRONT_ORIGIN)return deny('SITE_HOST_REJECTED',403);
  if(request.headers.get('origin')&&request.headers.get('origin')!==u.origin)return deny('SITE_ORIGIN_REJECTED',403);
  if(!['GET','HEAD'].includes(request.method)&&request.headers.get('origin')!==u.origin)return deny('SITE_ORIGIN_REQUIRED',403);
- const allowed=/^\/commerce\/(session|message|history|handover|logout|consent)$/.test(u.pathname)||/^\/operator\/api\/(session|dashboard|inbox|deliveries|automations|audit|kill|review\/[a-f0-9]{64}|draft\/[a-f0-9]{64}|approve\/[a-f0-9]{64}|control\/[a-f0-9]{64}|offers(?:\/(?:audit|[a-f0-9-]{36}))?)$/.test(u.pathname);
+ const allowed=/^\/commerce\/(ready|session|message|history|handover|logout|consent)$/.test(u.pathname)||/^\/operator\/api\/(session|dashboard|inbox|deliveries|automations|audit|kill|review\/[a-f0-9]{64}|draft\/[a-f0-9]{64}|approve\/[a-f0-9]{64}|control\/[a-f0-9]{64}|offers(?:\/(?:audit|[a-f0-9-]{36}))?)$/.test(u.pathname);
 
  if((!allowed&&!businessApi)||!businessApi&&u.search||/%(?:2e|2f|5c)|\.\./i.test(u.pathname))return deny('ROUTE_NOT_ALLOWED',404);
  if(!['https://nails-ai-backend.onrender.com','https://nailsbydivya-staging-api.onrender.com'].includes(env.NBD5_BACKEND_ORIGIN)||!env.NBD5_PROXY_KEY||env.NBD5_PROXY_KEY.length<32)return deny('DIVV_UNAVAILABLE',503);

@@ -23,7 +23,7 @@ class PublicFacts {
      const image=p.images?.[0]?.imageUrl;
      // Only owner-published same-site catalogue assets may become customer cards.
      const imageUrl=typeof image==='string'&&/^assets\/[a-zA-Z0-9_./-]+\.(?:webp|png|jpe?g)$/i.test(image)&&!image.includes('..')?'/'+image:null;
-     seen.add(p.sku);return {sku:p.sku,name:label(p.name),categoryName:typeof p.categoryName==='string'?label(p.categoryName):null,imageUrl,basePrice:money(p.basePrice),effectivePrice:money(p.effectivePrice),isAvailable:p.isAvailable,isPromoApplied:p.isPromoApplied,url:'https://nailsbydivya.store/products/'+p.slug+'/'};
+     seen.add(p.sku);return {sku:p.sku,name:label(p.name),categoryName:typeof p.categoryName==='string'?label(p.categoryName):null,imageUrl,basePrice:money(p.basePrice),effectivePrice:money(p.effectivePrice),isAvailable:p.isAvailable,isPromoApplied:p.isPromoApplied,url:(this.config.backendOrigin==='https://nailsbydivya-staging-api.onrender.com'?'https://nailsbydivya-staging.pages.dev':'https://nailsbydivya.store')+'/products/'+p.slug+'/'};
     });value={kind,currency:'INR',revision:raw.revision,verifiedAt:raw.verifiedAt,products};
    }else{
     if(!Array.isArray(raw.services)||raw.services.length>100||raw.schedule?.timeZone!=='Asia/Kolkata')throw fault('INVALID_BACKEND_FACTS',503);
@@ -41,10 +41,10 @@ const EXTRA={
 };
 class Intelligence {
  constructor(config,{facts}={}){this.config=config;this.facts=facts||new PublicFacts(config);}
- async reply(input){
+ async reply(input,preferred){
   if(!input||Object.keys(input).some(k=>!['channel','accountId','subjectId','text'].includes(k))||typeof input.text!=='string'||input.text.length>4000||!this.config.testBindings.some(b=>b.channel===input.channel&&b.accountId===input.accountId&&b.subjectId===input.subjectId))throw fault('UNAPPROVED_TEST_BINDING',403);
-  const selection=classify(input.text);let {intent,language}=selection;
-  if(/\b(apply|application|adhesive|glue|tabs)\b|लगाएँ|लगाएं|लगाने|lagan[ae]|kaise lag/u.test(input.text.toLowerCase())&&!['stop','human','offers','order'].includes(intent))intent='application';
+  const selection=classify(input.text);let {intent,language}=selection;if(['en','hi','hinglish'].includes(preferred))language=preferred;
+  if(/\b(apply|application|adhesive|glue|tabs)\b|लगाएँ|लगाएं|लगाने|lagan[ae]|kaise lag|लगाऊ|lagau/u.test(input.text.toLowerCase())&&!['stop','human','offers','order'].includes(intent))intent='application';
   if(/सेवा|सर्विस|सेवाएँ/u.test(input.text)&&!['stop','human','offers','order'].includes(intent))intent='booking';
   const simple=intent==='application'?null:fallback(input.text,{intent,language});
   let body=simple?.body||EXTRA[language].application,claims=[],source=simple?.source||'database/seeds/004_faqs.sql; supplied-set application guidance',factsDigest=null;

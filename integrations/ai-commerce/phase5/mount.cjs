@@ -41,6 +41,7 @@ function createReleaseMount({env=process.env,pool:providedPool,runtimeFactory=cr
    const runtime=await pending;
    const state=(await runtime.pool.query('SELECT website_enabled FROM nbd_ai.website_release_controls WHERE id=true')).rows[0];
    if(req.baseUrl==='/commerce'&&!state?.website_enabled)throw fault('WEBSITE_SUPPORT_PAUSED',503);
+   if(req.baseUrl==='/commerce'&&req.path==='/ready')return req.method==='GET'?res.json({ready:true}):res.sendStatus(405);
    if(req.baseUrl==='/operator/api'&&env.NBD5_OPERATOR_ENABLED!=='true')throw fault('OPERATOR_DISABLED',404);
    if(req.baseUrl==='/operator/api')return runtime.business(req,res,next);
    return runtime.customer(req,res,next);

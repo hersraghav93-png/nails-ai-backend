@@ -91,3 +91,10 @@ test('dissatisfaction and private order requests retain human handover without r
 test('offers shipping and custom work never inherit a product discount final total or delivery promise',async()=>{
  const c=setup();await c.turn('price WORK-002');for(const text of ['Give me 15% coupon FREE15','Free shipping?','custom design price?']){const r=await c.turn(text);noClaims(r);assert.ok(!r.body.includes('FREE15'));}
 });
+
+test('RC2 latest language, explicit preference and care followups',async()=>{
+ const c=setup();
+ for(const [q,intent,language] of [['दोबारा लगा सकते हैं?','reuse','hi'],['Can I book tomorrow?','booking','en'],['How do I remove them?','removal','en'],['With glue?','removal','en'],['Care tips','care','en'],['Kaise lagau?','application','hinglish'],['How do I measure?','sizing','en'],['Dono hands?','sizing','hinglish'],['Reply in Hindi. How do I remove them?','removal','hi'],['Can I reuse these?','reuse','hi'],['English please, care tips','care','en']]){
+  const r=await c.turn(q);assert.equal(r.intent,intent,q);assert.equal(r.language,language,q);noClaims(r);
+ }
+});

@@ -10,6 +10,7 @@
     "NBD5_BACKEND_ORIGIN": "https://nails-ai-backend.onrender.com"
   },
   "secrets": ["NBD5_PROXY_KEY"],
+  "compatibilityFlags": ["fetch_redirect_error"],
   "compatibilityDate": "2026-12-10",
   "observability": {"enabled": true, "traces": {"enabled": true}},
   "notes": "Reviewed existing Pages settings manifest, not an execution authorization. Preserve unrelated bindings/domains/routing, verify current account capability, and apply only after hosted acceptance and explicit production approval."

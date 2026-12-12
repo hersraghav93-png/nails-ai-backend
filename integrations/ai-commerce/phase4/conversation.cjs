@@ -7,6 +7,38 @@ const hash=v=>crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex'
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 // Session-scoped context comes from encrypted, server-owned history. Never from
 // a browser transcript, claimed customer ID, or another platform's history.
+function explicitLanguage(text){
+ const match=text.match(/\b(?:answer|speak|reply|respond|continue|switch|please|only)\s+(?:(?:in|to)\s+)?(english|hinglish|hindi)\b|\b(english|hinglish|hindi)\s+(?:please|mein|only)\b|^(english|hinglish|hindi)[. !]*$/i);
+ if(/हिंदी में|हिन्दी में/u.test(text))return 'hi';
+ return match?({english:'en',hinglish:'hinglish',hindi:'hi'})[(match[1]||match[2]||match[3]).toLowerCase()]:null;
+}
+const care={
+ removal:[
+  'Are you using adhesive tabs or nail glue? Follow the removal instructions for that adhesive. Never pry or pull the set off. If it resists, stop and ask Divya for help.',
+  'आपने टैब लगाए थे या नेल ग्लू? उसी के निर्देशों के अनुसार सेट हटाएँ। खींचें नहीं। अगर आसानी से न उतरे तो रुकें और दिव्या से पूछें।',
+  'Tabs use kiye the ya nail glue? Usi adhesive ke removal steps follow karein. Nails ko kheenchna nahi hai. Agar set easily na nikle toh ruk kar Divya se poochhein.'],
+ care:[
+  'Avoid prolonged water exposure just after applying your set. After gentle removal, dry the pieces and store them in their box.',
+  'लगाने के तुरंत बाद ज़्यादा पानी से बचें। धीरे से उतारने के बाद नेल्स को सुखाकर उनके डिब्बे में रखें।',
+  'Apply karne ke turant baad zyada paani se bachein. Gently remove karne ke baad nails ko dry karke box mein rakhein.'],
+ reuse:[
+  'You may be able to wear the set again. It depends on the adhesive, removal and care. Check each piece for damage before reapplying.',
+  'सेट दोबारा पहनना संभव है। यह ग्लू, उतारने के तरीके और देखभाल पर निर्भर करता है। लगाने से पहले हर नेल जाँच लें।',
+  'Set dobara pehen sakti hain. Reuse adhesive, removal aur care par depend karta hai. Lagane se pehle har nail check karein.'],
+ sizing:[
+  'Measure all ten nails separately at their widest point with flexible tape. Send widths in mm, thumb to pinky, for each hand.',
+  'दोनों हाथों के सभी दस नाखूनों का सबसे चौड़ा हिस्सा लचीले टेप से मापें। अंगूठे से छोटी उंगली तक चौड़ाई mm में भेजें।',
+  'Dono hands ke saare 10 nails ka widest part flexible tape se measure karein. Thumb se pinky tak widths mm mein bhejein.']
+};
+function careTurn(text,last,language){
+ const t=text.toLowerCase();
+ const intent=/reuse|re-use|again|dobara|दोबारा|फिर से/.test(t)?'reuse':
+ /remov|take .*off|utar|nikaal|nikal|हटा|उतार|निकाल|stuck|resists/.test(t)||last?.intent==='removal'&&/tabs?|glue|ग्लू|टैब/.test(t)?'removal':
+ /care|store them|water|देखभाल|पानी|sambhal/.test(t)?'care':
+ last?.intent==='sizing'&&/both hands|all ten|dono|दोनों|millimet|mm\b/.test(t)?'sizing':null;
+ if(!intent)return;
+ return {intent,body:care[intent][{en:0,hi:1,hinglish:2}[language]],source:'NBD sizing and supplied adhesive guidance'};
+}
 class ConversationIntelligence {
  constructor(config,{facts,history=async()=>[]}={}){this.config=config;this.facts=facts||new PublicFacts(config);if(!(this.facts instanceof PublicFacts))throw fault('TRUSTED_PUBLIC_FACTS_REQUIRED',503);this.history=history;}
  async reply(input){
@@ -16,16 +48,18 @@ class ConversationIntelligence {
   const priorSku=skus.length===1?skus[0]:null;
   const refersToProduct=['product','welcome'].includes(selection.intent)&&!/[A-Z]{2,10}-\d{2,8}/i.test(text)&&/\b(it|this|that|iska|iski|yeh|ye|available|price)\b|इसकी|इसका|यह/u.test(text.toLowerCase())&&/price|cost|available|stock|kitna|kitne|कीमत|दाम|उपलब्ध/u.test(text.toLowerCase());
   if(priorSku&&refersToProduct)text+=' '+priorSku;
-  if(last&&text.length<60&&language==='en'&&!/\b(english|hindi)\b/i.test(text))language=last.language;
-  if(language==='hi'&&!/[\u0900-\u097f]/u.test(text))text+=' कृपया';
-  if(language==='hinglish'&&classify(text).language==='en')text+=' batao';
+  const preference=explicitLanguage(input.text)||last?.preference||null;
+  language=preference||(/^(price|available|cost|stock|size)[ ?.!]*$/i.test(input.text.trim())&&last?.language)||language;
   const home=/at[- ]home|home (?:service|visit|appointment)|come (?:to|at) (?:my|our) (?:home|house)|ghar (?:par|pe)|घर (?:पर|पे)/u.test(text.toLowerCase())&&!/application|apply|लगाने|lagan[ae]|remove/u.test(text.toLowerCase());
   // Body, claims and cards must use one verified snapshot per kind per turn,
   // even with a zero-TTL source or an invalidation while a request is pending.
   const snapshots=new Map(),turnFacts={load:kind=>{if(!snapshots.has(kind))snapshots.set(kind,this.facts.load(kind));return snapshots.get(kind);}};
-  const core=new Intelligence(this.config,{facts:turnFacts});let result=await core.reply({...input,text:home?(language==='hi'?'बुकिंग अनुरोध':language==='hinglish'?'booking chahiye':'booking request'):text});
+  const core=new Intelligence(this.config,{facts:turnFacts});let result=await core.reply({...input,text:home?(language==='hi'?'बुकिंग अनुरोध':language==='hinglish'?'booking chahiye':'booking request'):text},language);
+  result={...result,preference};
+  const guidance=careTurn(text,last,language);
+  if(guidance&&!result.requiresHuman&&['application','welcome','reuse','sizing'].includes(result.intent))result={...result,...guidance};
   const preferenceFollowup=last?.intent==='clarify'&&text.length<120&&/daily|everyday|work|office|party|occasion|wedding|bridal|shaadi|रोज़|शादी|पार्टी/u.test(text.toLowerCase());
-  const recommend=(preferenceFollowup||/recommend|show|browse|suggest|designs|shopping|collection|dikha|dikhao|suggestion|दिखा|डिज़ाइन|कलेक्शन/u.test(text.toLowerCase()))&&!/custom|reference|कस्टम/u.test(text.toLowerCase());
+  const recommend=!guidance&&(preferenceFollowup||/recommend|show|browse|suggest|designs|shopping|collection|dikha|dikhao|suggestion|दिखा|डिज़ाइन|कलेक्शन/u.test(text.toLowerCase()))&&!/custom|reference|कस्टम/u.test(text.toLowerCase());
   const clarify=/not sure|confused|don'?t know|pata nahi|samajh nahi|समझ नहीं/u.test(text.toLowerCase());
   if(clarify&&!result.requiresHuman){result={...result,body:language==='hi'?'कोई बात नहीं। यह रोज़ के लिए है या किसी खास मौके के लिए? अपनी पसंद का रंग और लंबाई बताएँ; फिर हम डिज़ाइन या कस्टम सेट देख सकते हैं।':language==='hinglish'?'Koi baat nahi. Daily wear ke liye chahiye ya special occasion? Pasand ka colour aur length batayein; phir designs ya custom set dekh sakte hain.':'Let’s narrow it down together. Is this for everyday wear or a special occasion? Tell me your preferred colour and length, and we can explore designs or a custom set.',intent:'clarify',claims:[],commercialClaims:[],source:'deterministic_clarification',factsDigest:null};}
   if(/unhappy|disappoint|complaint|angry|frustrat|not happy|not helpful|गलत|नाराज़|kharab|pasand nahi/u.test(text.toLowerCase()))result={...result,body:language==='hi'?'आपकी बात समझ रही हूँ। मैं बातचीत टीम के लिए रोक दूँगी ताकि दिव्या आपकी समस्या देख सकें। कृपया समस्या बताएँ; निजी ऑर्डर जानकारी के लिए सुरक्षित पहचान जाँच होगी।':language==='hinglish'?'Aapki concern samajh rahi hoon. Main conversation team ke liye pause karungi taaki Divya help kar sakein. Issue batayein; private order details ke liye secure ownership check hoga.':'I’m sorry this has been frustrating. I’ll pause automated replies so Divya’s team can review your concern. Tell us what happened; private order details will need a secure ownership check.',intent:'human',requiresHuman:true,claims:[],commercialClaims:[],factsDigest:null,source:'deterministic_handover'};

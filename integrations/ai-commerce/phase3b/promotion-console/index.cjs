@@ -41,15 +41,20 @@ class PromotionConsole {
   revokeProof(proof) { if(object(proof)) this.#proofs.delete(proof); }
   digest(...v) { return crypto.createHmac("sha256",this.key).update(JSON.stringify(stable(v))).digest("hex"); }
   async transaction(fn) {
-    const db=await this.pool.connect();try{await db.query("BEGIN");const result=await fn(db);await db.query("COMMIT");return result;}
-    catch(e){await db.query("ROLLBACK");throw e;}finally{db.release();}
+    for(let attempt=0;;attempt++){
+      const db=await this.pool.connect();
+      try{await db.query("BEGIN ISOLATION LEVEL SERIALIZABLE");const result=await fn(db);await db.query("COMMIT");return result;}
+      catch(e){await db.query("ROLLBACK");if(e.code!=="40001"||attempt>=2)throw e;}
+      finally{db.release();}
+    }
   }
+  // Serializable reads avoid granting UPDATE to lock business tables. Conflicts abort.
   async authorize(db,proof) {
     const p=object(proof)?this.#proofs.get(proof):null;
     if(!p || p.expiresAt<=this.clock()) throw fail("AUTHENTICATED_ADMIN_REQUIRED",401);
     const allowed=await db.query(`SELECT u.id FROM users u JOIN user_roles ur ON ur.user_id=u.id
       JOIN role_permissions rp ON rp.role_id=ur.role_id WHERE u.id=$1 AND u.is_active=true AND rp.permission_id='discounts:manage'
-      ORDER BY ur.role_id LIMIT 1 FOR SHARE OF u,ur,rp`,[p.userId]);
+      ORDER BY ur.role_id LIMIT 1`,[p.userId]);
     if(!allowed.rowCount) throw fail("PROMOTION_MANAGEMENT_FORBIDDEN",403);
     return {...p,actorDigest:this.digest("admin",p.userId)};
   }
