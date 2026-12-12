@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-12",
+  "outcome": "NO_GO",
+  "productionMutated": false,
+  "productionMigrationsApplied": [],
+  "sourceProject": "snowy-field-03627992",
+  "sourceBranch": "br-lucky-boat-b32cw1oo",
+  "database": "neondb",
+  "livePages": "0630d2e9-a43a-4e47-ac79-028862c8a049",
+  "liveRender": "dep-dc8vjtuc6qcc73a6o190",
+  "liveBackend": "717e3fd395654e598b44260bf0908f1c661dabd1",
+  "candidateManifestsVerified": true,
+  "sourceCommitsVerified": true,
+  "administrator": {
+    "databaseRole": "super_operator",
+    "databaseUidMatchesFirebaseEmailUid": true,
+    "databasePhoneVerified": true,
+    "databaseEmailVerified": true,
+    "firebaseEmailVerified": false,
+    "firebasePhonePresent": false,
+    "browserAuthenticated": false,
+    "emergencyAccessVerified": false,
+    "permissionsChanged": false
+  },
+  "render": {
+    "instanceHoursReading": 26.37,
+    "conservativeUsage": 26.72,
+    "totalHours": 750,
+    "pipelineMinutes": 2,
+    "includedPipelineMinutes": 500,
+    "bandwidthMB": 8,
+    "includedBandwidthGB": 5,
+    "services": 2,
+    "includedServices": 25,
+    "unbilledUSD": 0,
+    "projectedUSD": 0
+  },
+  "neon": {
+    "plan": "free",
+    "productionComputeSecondsReported": 5307,
+    "productionTransferBytesReported": 1437171,
+    "limitBytes": 1073741824,
+    "initialBranches": 5,
+    "finalBranches": 6,
+    "productionConnectionsObserved": 12,
+    "productionMaxConnections": 901,
+    "recoveryEndpoint": "ep-crimson-mouse-b3wa7awq",
+    "recoveryMinCU": 0.25,
+    "recoveryMaxCU": 0.25
+  },
+  "snapshotsEncrypted": [
+    "production-render-env-export",
+    "production-render-before",
+    "production-pages-full-before",
+    "production-backup-inventory",
+    "production-rc2-backup",
+    "production-restore-inventory"
+  ],
+  "retention": {
+    "productionTablesAbsent": true,
+    "reportOnlySQLNotExecutedOnAbsentSchema": true,
+    "deletionScheduled": false,
+    "recordsDeleted": false
+  },
+  "rollbackRequired": false
+}
