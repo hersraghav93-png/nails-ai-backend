@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "production",
+    "proxy": false,
+    "status": 200,
+    "ms": 1652.5754,
+    "timing": null
+  },
+  {
+    "kind": "production",
+    "proxy": true,
+    "status": 200,
+    "ms": 512.7090000000003,
+    "timing": null
+  },
+  {
+    "kind": "production",
+    "proxy": false,
+    "status": 200,
+    "ms": 435.2909999999997,
+    "timing": null
+  },
+  {
+    "kind": "production",
+    "proxy": true,
+    "status": 200,
+    "ms": 460.9441999999999,
+    "timing": null
+  },
+  {
+    "kind": "staging",
+    "proxy": false,
+    "status": 200,
+    "ms": 454.1601999999998,
+    "timing": "app;dur=182.11, db;dur=81.28, acquire;dur=0.00, queries;desc=\"2\""
+  },
+  {
+    "kind": "staging",
+    "proxy": true,
+    "status": 200,
+    "ms": 137.2552999999998,
+    "timing": null
+  },
+  {
+    "kind": "staging",
+    "proxy": false,
+    "status": 200,
+    "ms": 98.86260000000038,
+    "timing": "app;dur=2.50, db;dur=2.19, acquire;dur=0.00, queries;desc=\"1\""
+  },
+  {
+    "kind": "staging",
+    "proxy": true,
+    "status": 200,
+    "ms": 116.9331000000002,
+    "timing": null
+  }
+]

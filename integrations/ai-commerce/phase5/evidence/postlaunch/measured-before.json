@@ -1,0 +1,49 @@
+[
+  {
+    "kind": "staging",
+    "route": "edge-ready",
+    "status": 200,
+    "ms": 183.73419999999987,
+    "timing": null
+  },
+  {
+    "kind": "staging",
+    "route": "direct-ready",
+    "status": 200,
+    "ms": 125.0652,
+    "timing": "app;dur=2.10, db;dur=1.90, acquire;dur=0.00, queries;desc=\"1\""
+  },
+  {
+    "kind": "staging",
+    "route": "message",
+    "sample": 0,
+    "status": 200,
+    "ms": 654.1127999999999,
+    "renderMs": 18.07190000000037,
+    "language": "en",
+    "body": "Place flexible tape across the widest part of each natural nail and mark both edges. Lay the tape flat against a ruler and note the width in millimetres (mm). Measure all ten nails, then share the left- and right-hand widths from thumb to pinky. The team can check your measurements before confirming your set.",
+    "timing": "cfExtPri"
+  },
+  {
+    "kind": "staging",
+    "route": "message",
+    "sample": 1,
+    "status": 200,
+    "ms": 195.721,
+    "renderMs": 3.2565999999997075,
+    "language": "hinglish",
+    "body": "Set dobara pehen sakti hain. Reuse adhesive, removal aur care par depend karta hai. Lagane se pehle har nail check karein.",
+    "timing": "cfExtPri"
+  },
+  {
+    "kind": "staging",
+    "route": "message",
+    "sample": 2,
+    "status": 200,
+    "ms": 487.5205000000001,
+    "renderMs": 3.1988000000001193,
+    "language": "en",
+    "body": "Classic Micro French (WORK-002): ₹599.00 per set. Available to order. Delivery is confirmed separately before payment; this is an items price, not the final payable total.\nhttps://nailsbydivya-staging.pages.dev/products/classic-micro-french/",
+    "timing": "cfExtPri"
+  }
+]

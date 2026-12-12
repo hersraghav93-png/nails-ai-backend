@@ -1,0 +1,65 @@
+[
+  {
+    "kind": "staging",
+    "route": "edge-ready",
+    "status": 200,
+    "ms": 198.16329999999994,
+    "timing": null
+  },
+  {
+    "kind": "staging",
+    "route": "direct-ready",
+    "status": 200,
+    "ms": 123.41360000000009,
+    "timing": "app;dur=2.28, db;dur=2.10, acquire;dur=0.00, queries;desc=\"1\""
+  },
+  {
+    "kind": "staging",
+    "route": "message",
+    "sample": 0,
+    "status": 200,
+    "ms": 534.6546000000003,
+    "renderMs": 21.71349999999984,
+    "language": "en",
+    "body": "Place flexible tape across the widest part of each natural nail and mark both edges. Lay the tape flat against a ruler and note the width in millimetres (mm). Measure all ten nails, then share the left- and right-hand widths from thumb to pinky. The team can check your measurements before confirming your set.",
+    "timing": "cfExtPri"
+  },
+  {
+    "kind": "staging",
+    "route": "message",
+    "sample": 1,
+    "status": 200,
+    "ms": 208.17999999999984,
+    "renderMs": 5.457400000000234,
+    "language": "hinglish",
+    "body": "Set dobara pehen sakti hain. Reuse adhesive, removal aur care par depend karta hai. Lagane se pehle har nail check karein.",
+    "timing": "cfExtPri"
+  },
+  {
+    "kind": "staging",
+    "route": "message",
+    "sample": 2,
+    "status": 200,
+    "ms": 473.70759999999973,
+    "renderMs": 3.1593000000002576,
+    "language": "en",
+    "body": "Classic Micro French (WORK-002): ₹599.00 per set. Available to order. Delivery is confirmed separately before payment; this is an items price, not the final payable total.\nhttps://nailsbydivya-staging.pages.dev/products/classic-micro-french/",
+    "timing": "cfExtPri"
+  },
+  {
+    "kind": "staging",
+    "route": "direct-message",
+    "status": 200,
+    "ms": 174.1259,
+    "timing": "app;dur=74.30, db;dur=71.46, acquire;dur=0.19, queries;desc=\"41\"",
+    "language": "en"
+  },
+  {
+    "kind": "staging",
+    "route": "direct-message",
+    "status": 200,
+    "ms": 171.3125,
+    "timing": "app;dur=69.90, db;dur=66.99, acquire;dur=0.14, queries;desc=\"37\"",
+    "language": "en"
+  }
+]

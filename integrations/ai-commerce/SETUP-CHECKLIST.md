@@ -18,6 +18,8 @@ Updated 12 December 2026 IST. [RC2 hosted results](phase5/RC2-HOSTED.md) · [Pro
 
 ## Deferred independently of website release
 
+Post-launch optimization is validated on staging only. See [measured latency, the language fix and the consolidated external plan](phase5/POSTLAUNCH-OPTIMIZATION.md). Production remains on the accepted RC2 deployments. Any optimization deployment needs separate production approval. No new Meta credentials or registration are needed during this task.
+
 - **WhatsApp** · Preserve the successful challenge and signed dashboard POST with strict synthetic-identity rejection. Leave the connector stopped. Later revoke the exposed test authorization, provision fresh least-privilege test access privately, verify the messages field and WABA subscription, check unpublished-app rules, and seek separate permission before any publication. Real inbound, cost eligibility, consent, customer window, exact draft, one-shot approval and receipt reconciliation remain required before any test send. No production phone changes.
 - **Instagram, Messenger and identity linking** · Obtain separate test authorizations and signed route acceptance before mounting adapters. Keep channel histories, consent and identities separate until both accounts are independently proved.
 - **GPT and Hermes** · Require explicit workload entitlement, separate credentials, hard spend and usage limits, isolation and synthetic acceptance before inference. No personal OAuth, shared allowance consumption, credits or billing.

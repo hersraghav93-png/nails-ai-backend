@@ -1,0 +1,4 @@
+'use strict';
+const {get}=require('C:/Users/Raghav/AppData/Local/NBD-AI-Commerce/phase5-hosted/private.cjs'),fs=require('node:fs'),path=require('node:path');
+(async()=>{const rows=[];for(const kind of ['production','staging']){const env=JSON.parse(get(kind==='production'?'production-rc2-delta':'rc1-delta'));for(let i=0;i<2;i++)for(const proxy of [false,true]){const t=performance.now(),r=await fetch((proxy?env.NBD5_STOREFRONT_ORIGIN:env.NBD5_BACKEND_ORIGIN)+'/commerce/ready',{headers:proxy?{}:{'x-nbd-edge-key':env.NBD5_PROXY_KEY,'x-nbd-site-origin':env.NBD5_STOREFRONT_ORIGIN},signal:AbortSignal.timeout(16000)});await r.text();rows.push({kind,proxy,status:r.status,ms:performance.now()-t,timing:r.headers.get('server-timing')});}}
+fs.writeFileSync(path.join(__dirname,'evidence/postlaunch/read-latency.json'),JSON.stringify(rows,null,2));console.log(rows);})().catch(e=>{console.log(e.name);process.exitCode=1});
