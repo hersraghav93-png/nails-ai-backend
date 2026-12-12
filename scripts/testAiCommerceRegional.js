@@ -15,11 +15,14 @@ const site='https://nailsbydivya-staging.pages.dev', host='nailsbydivya-staging-
 const key=()=>crypto.randomBytes(32).toString('hex');
 const env={NBD5_ENABLED:'true',NBD5_OPERATOR_ENABLED:'false',NBD5_STOREFRONT_ORIGIN:site,NBD5_BACKEND_ORIGIN:'https://'+host,NBD5_PROXY_KEY:key(),NBD5_IDENTITY_KEY:key(),NBD5_CSRF_KEY:key(),NBD5_OPERATOR_KEY:key(),NBD5_DATA_KEY:crypto.randomBytes(32).toString('base64')};
 const db = new (require('pg').Pool)({max:3,options:'-c role=nbd_divv2_runtime'});
-let server, extraMs=0, exchanges=0;
+let server, extraMs=0, exchanges=0,lockedRead;
 function wrap(obj) {
   return new Proxy(obj,{get(t,k){
     if(k==='connect')return async()=>wrap(await t.connect());
-    if(k==='query')return async(...args)=>{exchanges++; const result=await t.query(...args); if(extraMs)await delay(extraMs); return result;};
+    if(k==='query')return async(...args)=>{
+      if(/^SELECT c\.id,c\.state/.test(args[0])&&args[0].includes('AS consent_recorded'))lockedRead=args;
+      exchanges++; const result=await t.query(...args); if(extraMs)await delay(extraMs); return result;
+    };
     const v=Reflect.get(t,k);return typeof v==='function'?v.bind(t):v;
   }});
 }
@@ -52,9 +55,19 @@ async function main(){
       assert.equal(r.status,200);assert.equal(j.draft.language,language);assert.equal(j.sendAllowed,false);
       const timings=r.headers.get('server-timing');
       assert.equal(Number(timings.match(/queries;desc="(\d+)"/)[1]),exchanges);
+      assert.equal(exchanges,index===0?22:21,'scoped message round-trip budget changed');
       results.push({addedRttMs:lag,turn:index+1,label,language,queries:exchanges,elapsedMs:+elapsed.toFixed(2),appMs:+timings.match(/app;dur=([\d.]+)/)[1],sqlMs:+timings.match(/db;dur=([\d.]+)/)[1],bodyHash:crypto.createHash('sha256').update(j.draft.body).digest('hex')});
     }
     extraMs=0;
+    // Out of band, inspect the actual locked read against this warm fixture.
+    if(lag===0){
+      assert.ok(lockedRead);
+      const explain=await db.query('EXPLAIN (ANALYZE, FORMAT JSON) '+lockedRead[0],lockedRead[1]);
+      const visit=node=>[node,...(node.Plans||[]).flatMap(visit)];
+      const scans=visit(explain.rows[0]['QUERY PLAN'][0].Plan).filter(n=>n['Relation Name']==='consent_events');
+      assert.ok(scans.length>0);assert.ok(scans.every(n=>n['Actual Loops']===0));
+      console.log('PASS scoped warm consent-history scan loops = 0');
+    }
     assert.equal((await request('consent',{support:false},headers)).status,200);
   }
   console.log('REGIONAL_RESULT '+JSON.stringify(results));

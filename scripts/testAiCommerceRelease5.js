@@ -4,6 +4,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {getPool,query,closePool}=require('../src/db/pool');const dir=path.resolve(__dirname,'../integrations/ai-commerce/phase5');let server,checks=0;const originalFetch=global.fetch,localFetch=require('./release5HttpFixture.cjs').fetch;
 async function check(name,fn){await fn();checks++;console.log('PASS '+name);}
 async function main(){
+ const revision=process.env.NBD_TEST_PACKAGE_SHA;
+ if(revision)assert.match(revision,/^[0-9a-f]{40}$/);
+ const artifact=path.join(dir,'out',revision?'regional-'+revision.slice(0,12):'','backend');
+ if(revision){
+  const m=JSON.parse(fs.readFileSync(path.join(artifact,'../manifest.json')));
+  assert.equal(m.source,revision);assert.equal(m.files.length,73);
+  const hash=data=>crypto.createHash('sha256').update(data).digest('hex');
+  assert.equal(hash(JSON.stringify(m.files)),m.artifactHash);
+  for(const file of m.files)assert.equal(hash(fs.readFileSync(path.join(artifact,file.name))),file.sha256);
+  console.log('PASS regional package verified '+m.artifactHash);
+ }
  const {migrate}=require('../integrations/ai-commerce/phase5/migrate.cjs');const pool=getPool();
  await check('real disposable pg_dump/pg_restore verifies backup before additive migration',async()=>{
   const backup=path.join(path.dirname(process.env.NBD_CHECKOUT_TEST_DATA),'release5.dump');
@@ -20,7 +31,7 @@ async function main(){
  });
  const key=()=>crypto.randomBytes(32).toString('hex'),origin='https://nailsbydivya-staging.pages.dev',backend='https://nailsbydivya-staging-api.onrender.com';
  const env={NBD5_ENABLED:'true',NBD5_OPERATOR_ENABLED:'true',NBD5_STOREFRONT_ORIGIN:origin,NBD5_BACKEND_ORIGIN:backend,NBD5_PROXY_KEY:key(),NBD5_IDENTITY_KEY:key(),NBD5_CSRF_KEY:key(),NBD5_OPERATOR_KEY:key(),NBD5_DATA_KEY:crypto.randomBytes(32).toString('base64')};
- const app=express();app.use(['/commerce','/operator/api'],require('../integrations/ai-commerce/phase5/out/backend/integrations/ai-commerce/phase5/mount.cjs').createReleaseMount({env,pool}));app.use('/',require('../index'));server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));const local='http://127.0.0.1:'+server.address().port;
+ const app=express();app.use(['/commerce','/operator/api'],require(path.join(artifact,'integrations/ai-commerce/phase5/mount.cjs')).createReleaseMount({env,pool}));app.use('/',revision?require(path.join(artifact,'index.js')):require('../index'));server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));const local='http://127.0.0.1:'+server.address().port;
  global.fetch=(input,options={})=>{const u=new URL(input.url||input);return u.origin===backend?localFetch(local+u.pathname+u.search,{...options,headers:{...options.headers,Host:new URL(backend).host}}):originalFetch(input,options);};
  const request=(route,body,extra={})=>localFetch(local+route,{method:body===undefined?'GET':'POST',headers:{Host:new URL(backend).host,Origin:origin,'Content-Type':'application/json','X-NBD-Edge-Key':env.NBD5_PROXY_KEY,'X-NBD-Site-Origin':origin,...extra},body:body===undefined?undefined:JSON.stringify(body)});
  await check('release flags proxy binding origin and website kill fail closed',async()=>{
@@ -35,7 +46,7 @@ async function main(){
   assert.equal((await request('/commerce/session',{consent:{support:true,marketing:true}})).status,403);assert.equal((await request('/commerce/message',{text:'help',requestId:crypto.randomUUID()},{Cookie:cookie})).status,403);
   assert.equal((await request('/operator/api/dashboard')).status,401);
  });
- const firebase=require('../integrations/ai-commerce/phase5/out/backend/src/services/firebaseService');const admin=(await query("INSERT INTO users(email,firebase_uid,email_verified_at) VALUES('release-admin@example.invalid','release-admin',now()) RETURNING id")).rows[0];await query("INSERT INTO user_roles(user_id,role_id) VALUES($1,'super_operator')",[admin.id]);
+ const firebase=require(path.join(artifact,'src/services/firebaseService'));const admin=(await query("INSERT INTO users(email,firebase_uid,email_verified_at) VALUES('release-admin@example.invalid','release-admin',now()) RETURNING id")).rows[0];await query("INSERT INTO user_roles(user_id,role_id) VALUES($1,'super_operator')",[admin.id]);
  firebase.setTestTokenVerifier(async t=>{if(t!=='release5-test-hook')throw Error('invalid');return {uid:'release-admin',email:'release-admin@example.invalid',email_verified:true,exp:Math.floor(Date.now()/1000)+600};});
  await check('genuine owning auth and database RBAC gate operator then role revocation denies access',async()=>{
   const r=await request('/operator/api/dashboard',undefined,{Authorization:'Bearer release5-test-hook'});assert.equal(r.status,200,await r.clone().text());assert.equal((await r.json()).scope,'nonproduction_acceptance');

@@ -50,7 +50,11 @@ class Divv2Service {
         i.conversation_id,i.ciphertext,i.status,i.lease_until,i.expires_at,
         EXISTS(SELECT 1 FROM nbd_ai.divv2_events WHERE event_id=i.id) AS prior,
         EXISTS(SELECT 1 FROM nbd_ai.drafts WHERE event_id=i.id) AS drafted,
-        EXISTS(SELECT 1 FROM nbd_ai.consent_events WHERE conversation_id=c.id) AS consent_recorded
+        -- Only a first grant can need the unindexed consent history. Current
+        -- consent, state and version are always fetched under the row lock.
+        CASE WHEN c.state='active' AND c.version=1 AND NOT c.support_consent
+          THEN EXISTS(SELECT 1 FROM nbd_ai.consent_events WHERE conversation_id=c.id)
+          ELSE false END AS consent_recorded
         FROM nbd_ai.conversations c JOIN nbd_ai.inbox i ON i.conversation_id=c.id
         WHERE c.id=$1 AND i.id=$2 FOR UPDATE OF c,i`,[e.conversationId,e.id])).rows[0];
       const text=locked?.ciphertext && unseal(this.config,locked.ciphertext,e.id).text;

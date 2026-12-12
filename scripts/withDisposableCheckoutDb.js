@@ -101,6 +101,11 @@ async function run() {
   const pw = path.join(dir, "init-password");
   const bin = process.argv[2] || "";
   const requested = process.argv.slice(3);
+  const regional=/^--regional=([0-9a-f]{40})$/.exec(requested.at(-1)||"");
+  if(regional){
+    requested.pop();
+    if(!requested.includes("testAiCommerceRelease5"))throw Error("Regional artifact requires the release fixture");
+  }
   const serveFixture=requested.at(-1)==='--serve-fixture';if(serveFixture)requested.pop();
   if(serveFixture&&(requested.length!==1||requested[0]!=='testAiCommercePromotionConsole3b'))throw new Error('Fixture UI is limited to the disposable promotion console suite');
   if (requested.some(suite => !suites.includes(suite))) throw new Error("Unknown test suite");
@@ -127,6 +132,8 @@ async function run() {
     pg("pg_ctl", ["-D", data, "-l", path.join(dir, "postgres.log"), "-o", "-h 127.0.0.1 -p " + port, "-w", "start"]);
     for (const [i, suite] of selected.entries()) {
       env.PGDATABASE = "checkout_" + i;
+      if(regional && suite==="testAiCommerceRelease5")env.NBD_TEST_PACKAGE_SHA=regional[1];
+      else delete env.NBD_TEST_PACKAGE_SHA;
       env.FRONTEND_BASE_URL = ["testAiCommerceRelease5","serveAiCommerceRelease5"].includes(suite)?"https://nailsbydivya-staging.pages.dev":"http://localhost:8080";
       pg("createdb", ["--maintenance-db=postgres", env.PGDATABASE]);
       command(process.execPath, [__filename, "--schema", suite]);
