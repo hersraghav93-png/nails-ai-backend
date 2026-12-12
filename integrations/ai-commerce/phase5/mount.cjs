@@ -29,6 +29,7 @@ async function createRuntime({pool,config,origin,backendOrigin}){
 }
 function createReleaseMount({env=process.env,pool:providedPool,runtimeFactory=createRuntime}={}){
  const router=express.Router();let pending;
+ if(env.NBD5_STOREFRONT_ORIGIN==='https://nailsbydivya-staging.pages.dev')router.use(require('./timing.cjs').requestTiming);
  router.use(async(req,res,next)=>{
   res.set({'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'});
   if(env.NBD5_ENABLED!=='true')return res.status(404).json({error:'DIVV_DISABLED'});
@@ -37,7 +38,7 @@ function createReleaseMount({env=process.env,pool:providedPool,runtimeFactory=cr
    if(req.get('host')!==new URL(s.backendOrigin).host||!equal(req.get('x-nbd-edge-key'),s.proxyKey)||req.get('x-nbd-site-origin')!==s.origin)throw fault('TRUSTED_SITE_PROXY_REQUIRED',403);
    if(req.get('origin')&&req.get('origin')!==s.origin)throw fault('SITE_ORIGIN_REJECTED',403);
    if(!['GET','HEAD'].includes(req.method)&&req.get('origin')!==s.origin)throw fault('SITE_ORIGIN_REQUIRED',403);
-   if(!pending){pending=(async()=>{if(!providedPool&&!env.NBD5_DATABASE_URL)throw fault('SCOPED_DATABASE_REQUIRED',503);const pool=providedPool||new(require('pg').Pool)({connectionString:env.NBD5_DATABASE_URL,max:3,connectionTimeoutMillis:5000,statement_timeout:8000});try{return {...await runtimeFactory({...s,pool}),pool};}catch(e){if(!providedPool)await pool.end();throw e;}})();pending.catch(()=>{pending=null;});}
+   if(!pending){pending=(async()=>{if(!providedPool&&!env.NBD5_DATABASE_URL)throw fault('SCOPED_DATABASE_REQUIRED',503);let pool=providedPool||new(require('pg').Pool)({connectionString:env.NBD5_DATABASE_URL,max:3,connectionTimeoutMillis:5000,statement_timeout:8000});if(s.origin==='https://nailsbydivya-staging.pages.dev')pool=require('./timing.cjs').poolTiming(pool);try{return {...await runtimeFactory({...s,pool}),pool};}catch(e){if(!providedPool)await pool.end();throw e;}})();pending.catch(()=>{pending=null;});}
    const runtime=await pending;
    const state=(await runtime.pool.query('SELECT website_enabled FROM nbd_ai.website_release_controls WHERE id=true')).rows[0];
    if(req.baseUrl==='/commerce'&&!state?.website_enabled)throw fault('WEBSITE_SUPPORT_PAUSED',503);

@@ -51,7 +51,7 @@ const TEXT = Object.freeze({
 function classify(text) {
   if (typeof text !== "string" || text.length > 4000) throw fault("INVALID_MESSAGE");
   const t = text.trim().toLowerCase().replace(/[.!?।]+$/u,'').trim();
-  const language = /[\u0900-\u097f]/u.test(t) ? "hi" : /\b(hai|hain|chahiye|kaise|kya|kitna|kitne|mujhe|nahi|aap|karna|bhej|batao|baat|dobara|sakta|mein|dono|kaunse|utaaru|utaru|nikalu|karen|karun|lagau|karein)\b/.test(t) ? "hinglish" : "en";
+  const language = /[\u0900-\u097f]/u.test(t) ? "hi" : /\b(hai|hain|hoon|hu|chahiye|kaise|kya|kitna|kitne|mujhe|nahi|aap|karna|bhej|batao|baat|dobara|sakta|sakti|sakte|mein|dono|kaunse|utaaru|utaru|nikalu|karen|karun|lagau|karein)\b/.test(t) ? "hinglish" : "en";
   let intent = "welcome";
   if (/^(stop|unsubscribe|opt out|stop messages|stop messaging|do not message me|don't message me|no more messages|band karo|message band karo|messages band karo|बंद करो|मैसेज बंद करो|संदेश बंद करो|रोकें)$/u.test(t)) intent = "stop";
   else if (/\b(human|agent|person|escalat\w*)\b|talk to divya|इंसान|टीम से|baat kar/u.test(t)) intent = "human";

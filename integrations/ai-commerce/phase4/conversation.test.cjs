@@ -98,3 +98,9 @@ test('RC2 latest language, explicit preference and care followups',async()=>{
   const r=await c.turn(q);assert.equal(r.intent,intent,q);assert.equal(r.language,language,q);noClaims(r);
  }
 });
+
+test('production Hinglish reuse wording and explicit language remain distinct',async()=>{
+ const c=setup();await c.turn('How do I remove them?');
+ let r=await c.turn('Press on nails ko reuse kar sakti hoon?');assert.equal(r.language,'hinglish');assert.equal(r.intent,'reuse');assert.match(r.body,/dobara/);noClaims(r);
+ await c.turn('English please');r=await c.turn('Dobara laga sakte hain?');assert.equal(r.language,'en');noClaims(r);
+});
